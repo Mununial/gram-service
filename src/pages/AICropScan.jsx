@@ -209,7 +209,7 @@ const AICropScan = () => {
         <div className="max-w-4xl mx-auto space-y-8 pb-12">
             <div className="text-center">
                 <h2 className="text-4xl font-black mb-2">{t('aiScan')} Sentinel</h2>
-                <p className="text-slate-500 dark:text-slate-400">{lang === 'or' ? '୯୮% ସଠିକତା ସହିତ ରୋଗ ଚିହ୍ନଟ କରିବାକୁ ଆପଣଙ୍କ ଫସଲର ଏକ ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ |' : 'Upload a photo of your crop to detect diseases with 98% accuracy.'}</p>
+                <p className="text-slate-500 dark:text-slate-400">{lang === 'od' ? '९८% अचूकतेसह रोग शोधण्यासाठी तुमच्या पिकाचा फोटो अपलोड करा.' : 'Upload a photo of your crop to detect diseases with 98% accuracy.'}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -234,7 +234,7 @@ const AICropScan = () => {
                                     <div className="absolute inset-0 flex items-center justify-center">
                                         <div className="bg-black/50 backdrop-blur-md px-6 py-3 rounded-2xl flex flex-col items-center gap-2">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                                                 <span className="text-white font-bold text-lg">{progress}%</span>
                                             </div>
                                             <p className="text-xs text-white/80 font-mono uppercase tracking-widest animate-pulse">Running Neural Inference...</p>
@@ -295,7 +295,7 @@ const AICropScan = () => {
                                 animate={{ opacity: 1 }}
                                 className="glass-card p-8 rounded-3xl h-full flex flex-col items-center justify-center text-center text-slate-400"
                             >
-                                <Scan className="w-16 h-16 mb-4 opacity-20" />
+                                <Scan className="w-12 h-12 mb-4 opacity-20" />
                                 <p>Upload an image to see <br />AI analysis results here.</p>
                             </motion.div>
                         ) : (
@@ -307,8 +307,8 @@ const AICropScan = () => {
                             >
                                 {result.type === 'no_plant' ? (
                                     <div className="glass-card p-10 rounded-[40px] border-l-[12px] border-l-amber-500 bg-amber-50/50 dark:bg-amber-950/20 text-center">
-                                        <div className="mb-6 mx-auto w-20 h-20 bg-amber-100 dark:bg-amber-900/40 rounded-full flex items-center justify-center">
-                                            <AlertTriangle className="w-10 h-10 text-amber-600" />
+                                        <div className="mb-6 mx-auto w-14 h-14 bg-amber-100 dark:bg-amber-900/40 rounded-full flex items-center justify-center">
+                                            <AlertTriangle className="w-5 h-5 text-amber-600" />
                                         </div>
                                         <h3 className="text-3xl font-black text-amber-800 dark:text-amber-400 mb-4">{result.title}</h3>
                                         <p className="text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
@@ -352,7 +352,7 @@ const AICropScan = () => {
                                                         <p className="text-sm font-bold truncate text-green-600">{result.treatment}</p>
                                                     </div>
                                                     {result.medicine_img && (
-                                                        <img src={result.medicine_img} alt="Medicine" className="absolute right-0 bottom-0 w-16 h-16 object-contain opacity-80 group-hover:scale-110 transition-transform" />
+                                                        <img src={result.medicine_img} alt="Medicine" className="absolute right-0 bottom-0 w-12 h-12 object-contain opacity-80 group-hover:scale-110 transition-transform" />
                                                     )}
                                                 </div>
                                             </div>
@@ -387,7 +387,7 @@ const AICropScan = () => {
                                                     <p className="font-bold text-amber-900 text-lg">Buy {result.treatment.split(' ')[0]} at 20% OFF</p>
                                                 </div>
                                                 <div className="bg-white text-amber-900 p-2 rounded-full shadow-sm">
-                                                    <ShoppingBag className="w-6 h-6" />
+                                                    <ShoppingBag className="w-5 h-5" />
                                                 </div>
                                             </div>
 

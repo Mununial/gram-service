@@ -16,7 +16,7 @@ const FarmCalculator = () => {
     const { lang } = useLanguage();
 
     // Map global lang codes to local content keys
-    const languageMap = { 'or': 'odia', 'hi': 'hindi', 'en': 'english' };
+    const languageMap = { 'od': 'odia', 'hi': 'hindi', 'en': 'english' };
     const language = languageMap[lang] || 'english';
 
     const [step, setStep] = useState(1);
@@ -143,18 +143,18 @@ const FarmCalculator = () => {
     // Translations
     const t = {
         title: { odia: 'ଚାଷ ହିସାବ', hindi: 'खेती का हिसाब', english: 'Farm Calculator' },
-        selectCrop: { odia: 'ଫସଲ ବାଛନ୍ତୁ', hindi: 'फसल चुनें', english: 'Select Crop' },
-        enterDetails: { odia: 'ବିବରଣୀ ଦିଅନ୍ତୁ', hindi: 'विवरण दर्ज करें', english: 'Enter Details' },
-        landArea: { odia: 'ଜମି ପରିମାଣ (ଏକର)', hindi: 'जमीन (एकड़)', english: 'Land Area (Acres)' },
+        selectCrop: { odia: 'ଫସଲ ଚୟନ କରନ୍ତୁ', hindi: 'फसल चुनें', english: 'Select Crop' },
+        enterDetails: { odia: 'ବିବରଣୀ ପ୍ରବେଶ କରନ୍ତୁ', hindi: 'विवरण दर्ज करें', english: 'Enter Details' },
+        landArea: { odia: 'ଜମି କ୍ଷେତ୍ର (ଏକର)', hindi: 'जमीन (एकड़)', english: 'Land Area (Acres)' },
         season: { odia: 'ଋତୁ', hindi: 'मौसम', english: 'Season' },
-        kharif: { odia: 'ଖରିଫ୍ (ବର୍ଷା)', hindi: 'खरीफ', english: 'Kharif' },
-        rabi: { odia: 'ରବି (ଶୀତ)', hindi: 'रबी', english: 'Rabi' },
+        kharif: { odia: 'ଖରିଫ', hindi: 'खरीफ', english: 'Kharif' },
+        rabi: { odia: 'ରବି', hindi: 'रबी', english: 'Rabi' },
         calculate: { odia: 'ହିସାବ କରନ୍ତୁ', hindi: 'हिसाब करें', english: 'Calculate' },
-        invest: { odia: 'ମୋଟ ଖର୍ଚ୍ଚ', hindi: 'कुल निवेश', english: 'Total Investment' },
-        return: { odia: 'ମୋଟ ଆୟ', hindi: 'कुल आय', english: 'Expected Return' },
-        profit: { odia: 'ଲାଭ', hindi: 'लाभ', english: 'Net Profit' },
-        recalc: { odia: 'ପୁନର୍ବାର ଗଣନା', hindi: 'फिर से गणना', english: 'Recalculate' },
-        download: { odia: 'ରିପୋର୍ଟ ଡାଉନଲୋଡ୍', hindi: 'रिपोर्ट डाउनलोड', english: 'Download Report' }
+        invest: { odia: 'ମୋଟ ନିବେଶ', hindi: 'कुल निवेश', english: 'Total Investment' },
+        return: { odia: 'ଆଶା କରାଯାଉଥିବା ଆୟ', hindi: 'कुल आय', english: 'Expected Return' },
+        profit: { odia: 'ଶୁଦ୍ଧ ଲାଭ', hindi: 'लाभ', english: 'Net Profit' },
+        recalc: { odia: 'ପୁନର୍ବାର ଗଣନା କରନ୍ତୁ', hindi: 'फिर से गणना', english: 'Recalculate' },
+        download: { odia: 'ରିପୋର୍ଟ ଡାଉନଲୋଡ୍ କରନ୍ତୁ', hindi: 'रिपोर्ट डाउनलोड', english: 'Download Report' }
     };
 
     const getT = (key) => t[key][language] || t[key]['english'];
@@ -164,7 +164,7 @@ const FarmCalculator = () => {
             {/* Header */}
             <div className="flex items-center gap-4">
                 <div className="p-3 bg-primary-600 rounded-2xl shadow-lg shadow-primary-600/20">
-                    <Calculator className="w-8 h-8 text-white" />
+                    <Calculator className="w-5 h-5 text-white" />
                 </div>
                 <div>
                     <h2 className="text-3xl font-black">{getT('title')}</h2>
@@ -184,7 +184,7 @@ const FarmCalculator = () => {
                                     className="p-6 bg-white dark:bg-slate-900 rounded-3xl border-2 border-transparent hover:border-primary-500 shadow-sm hover:shadow-xl transition-all group text-left"
                                 >
                                     <div className={`w-12 h-12 ${crop.color} rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                                        <crop.icon className="w-6 h-6" />
+                                        <crop.icon className="w-5 h-5" />
                                     </div>
                                     <h4 className="text-xl font-black">{crop.name[language]}</h4>
                                     <p className="text-sm text-slate-500 font-bold">{crop.duration}</p>
@@ -267,7 +267,7 @@ const FarmCalculator = () => {
                                     return (
                                         <div key={key} className="flex justify-between items-center border-b border-dashed border-slate-200 dark:border-slate-800 pb-3">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                                                <div className="w-5 h-5 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
                                                     {key === 'seeds' && <Sprout className="w-5 h-5" />}
                                                     {key === 'labor' && <Users className="w-5 h-5" />}
                                                     {key === 'fertilizer' && <Package className="w-5 h-5" />}

@@ -65,7 +65,7 @@ const ProviderHub = () => {
                         <div key={i} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-all">
                             <div className="flex items-center gap-4">
                                 <div className="p-3 bg-primary-100 dark:bg-primary-950/30 rounded-2xl">
-                                    <Tractor className="w-6 h-6 text-primary-600" />
+                                    <Tractor className="w-5 h-5 text-primary-600" />
                                 </div>
                                 <div>
                                     <h5 className="font-bold text-lg">{b.farmerName}</h5>

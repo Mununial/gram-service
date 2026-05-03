@@ -40,10 +40,10 @@ const Notifications = () => {
                                 notif.type === 'info' ? 'bg-blue-100 text-blue-600' :
                                     notif.type === 'warning' ? 'bg-amber-100 text-amber-600' : 'bg-red-100 text-red-600'
                             }`}>
-                            {notif.type === 'success' && <CheckCircle2 className="w-6 h-6" />}
-                            {notif.type === 'info' && <Info className="w-6 h-6" />}
-                            {notif.type === 'warning' && <AlertTriangle className="w-6 h-6" />}
-                            {notif.type === 'error' && <XCircle className="w-6 h-6" />}
+                            {notif.type === 'success' && <CheckCircle2 className="w-5 h-5" />}
+                            {notif.type === 'info' && <Info className="w-5 h-5" />}
+                            {notif.type === 'warning' && <AlertTriangle className="w-5 h-5" />}
+                            {notif.type === 'error' && <XCircle className="w-5 h-5" />}
                         </div>
 
                         <div className="flex-1">

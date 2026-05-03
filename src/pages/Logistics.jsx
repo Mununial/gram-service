@@ -97,12 +97,12 @@ const Logistics = () => {
     const { t } = useLanguage();
     const [activeTab, setActiveTab] = useState('track'); // 'book' or 'track'
     const [trackingId, setTrackingId] = useState('GRM-7829-X2');
-    const [truckPos, setTruckPos] = useState([20.2961, 85.8245]); // Bhubaneswar area
-    const [origin, setOrigin] = useState([20.2961, 85.8245]); 
-    const [destination, setDestination] = useState([20.4625, 85.8830]); // Cuttack area
-    const [originName, setOriginName] = useState('Bhubaneswar Village');
-    const [destinationName, setDestinationName] = useState('Khurda Mandi');
-    const [mapCenter, setMapCenter] = useState([20.2961, 85.8245]);
+    const [truckPos, setTruckPos] = useState([20.4625, 85.8828]); // Cuttack area
+    const [origin, setOrigin] = useState([20.4625, 85.8828]); 
+    const [destination, setDestination] = useState([18.5204, 73.8567]); // Bhubaneswar area
+    const [originName, setOriginName] = useState('Cuttack Farm');
+    const [destinationName, setDestinationName] = useState('Bhubaneswar Mandi');
+    const [mapCenter, setMapCenter] = useState([20.4625, 85.8828]);
     const [showEstimates, setShowEstimates] = useState(false);
     const [isCalculating, setIsCalculating] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -185,7 +185,7 @@ const Logistics = () => {
         doc.setTextColor(100, 116, 139);
         doc.setFontSize(8);
         doc.text('This is a computer generated receipt from GramAI Platform.', 105, 280, { align: 'center' });
-        doc.text('Odisha Agriculture & Farmers Empowerment Dept. Verified.', 105, 285, { align: 'center' });
+        doc.text('Odisha Agriculture & Farmers Welfare Dept. Verified.', 105, 285, { align: 'center' });
 
         doc.save(`GramAI_Receipt_TR8821.pdf`);
         toast.success("Receipt downloaded successfully!");
@@ -303,8 +303,8 @@ const Logistics = () => {
                             animate={{ scale: 1, y: 0 }}
                             className="bg-white dark:bg-slate-900 p-10 rounded-[48px] shadow-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full text-center space-y-6"
                         >
-                            <div className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mx-auto shadow-2xl shadow-green-500/40">
-                                <CheckCircle2 size={48} className="text-white" />
+                            <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto shadow-2xl shadow-green-500/40">
+                                <CheckCircle2 size={20} className="text-white" />
                             </div>
                             <div className="space-y-2">
                                 <h2 className="text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter">Booking Success!</h2>
@@ -474,7 +474,7 @@ const Logistics = () => {
                                 <div className="space-y-10 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-100 dark:before:bg-slate-800">
                                     {steps.map((step) => (
                                         <div key={step.id} className="relative flex items-start gap-5">
-                                            <div className={`z-10 w-6 h-6 rounded-full flex items-center justify-center border-4 border-white dark:border-slate-900 shadow-sm ${step.id <= 3 ? 'bg-primary-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'}`}>
+                                            <div className={`z-10 w-5 h-5 rounded-full flex items-center justify-center border-4 border-white dark:border-slate-900 shadow-sm ${step.id <= 3 ? 'bg-primary-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'}`}>
                                                 {step.id <= 2 ? <CheckCircle2 size={12} /> : null}
                                                 {step.id === 3 ? <div className="w-1.5 h-1.5 bg-white rounded-full animate-ping"></div> : null}
                                             </div>
@@ -493,7 +493,7 @@ const Logistics = () => {
                             <div className="bg-white dark:bg-slate-900 p-6 rounded-[32px] shadow-xl border border-slate-200 dark:border-slate-800 group overflow-hidden relative">
                                 <div className="flex items-center gap-4 mb-6 relative z-10">
                                     <div className="relative">
-                                        <img src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Driver" className="w-16 h-16 rounded-2xl object-cover ring-4 ring-primary-500/10 group-hover:scale-105 transition-transform" />
+                                        <img src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Driver" className="w-12 h-12 rounded-2xl object-cover ring-4 ring-primary-500/10 group-hover:scale-105 transition-transform" />
                                         <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 border-4 border-white dark:border-slate-900 rounded-full"></div>
                                     </div>
                                     <div>
@@ -570,7 +570,7 @@ const Logistics = () => {
                                     <div className="space-y-1"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Weight</label><div className="relative"><input type="number" defaultValue="250" className="w-full bg-slate-50 dark:bg-slate-800/80 border-2 border-transparent focus:border-primary-500 rounded-[20px] py-4 px-5 outline-none font-bold text-slate-800 dark:text-white" /><span className="absolute right-5 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400 uppercase">Kg</span></div></div>
                                 </div>
                             </div>
-                            <button onClick={handleGetEstimates} disabled={isCalculating} className="w-full bg-gradient-to-r from-primary-600 to-green-600 text-white py-6 rounded-[24px] font-black text-xl shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-4 group relative z-10">{isCalculating ? (<><div className="w-6 h-6 border-4 border-white border-t-transparent rounded-full animate-spin"></div>CALCULATING...</>) : (<>GET INSTANT ESTIMATES<ChevronRight /></>)}</button>
+                            <button onClick={handleGetEstimates} disabled={isCalculating} className="w-full bg-gradient-to-r from-primary-600 to-green-600 text-white py-6 rounded-[24px] font-black text-xl shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-4 group relative z-10">{isCalculating ? (<><div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin"></div>CALCULATING...</>) : (<>GET INSTANT ESTIMATES<ChevronRight /></>)}</button>
 
                             {showEstimates && (
                                 <motion.div 
@@ -625,7 +625,7 @@ const Logistics = () => {
                                 ))}
                             </div>
                             <div className="bg-gradient-to-br from-primary-600/5 to-green-600/5 p-8 rounded-[32px] border border-primary-100 flex items-start gap-5 shadow-inner">
-                                <div className="bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-lg"><ShieldCheck className="text-primary-600 w-8 h-8" /></div>
+                                <div className="bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-lg"><ShieldCheck className="text-primary-600 w-5 h-5" /></div>
                                 <div><h4 className="font-black text-primary-900 dark:text-primary-100 italic uppercase tracking-tight text-lg">Safe Transit Assurance</h4><p className="text-xs text-primary-700/70 dark:text-primary-400/70 mt-2 font-medium">Every trip is backed by ₹5,00,000 transit insurance. Drivers are GramAI verified.</p></div>
                             </div>
                         </div>

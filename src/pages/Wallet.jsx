@@ -85,7 +85,7 @@ const Wallet = () => {
                                     <Plus className="w-5 h-5" /> Add Money
                                 </button>
                                 <button onClick={handleExportCSV} className="bg-white/20 backdrop-blur-md text-white font-bold p-3 rounded-2xl flex items-center justify-center hover:bg-white/30 transition-all">
-                                    <Download className="w-6 h-6" />
+                                    <Download className="w-5 h-5" />
                                 </button>
                             </div>
                         </div>
@@ -135,7 +135,7 @@ const Wallet = () => {
                             <div key={tx.id} className="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-800/50 rounded-[28px] hover:bg-slate-100 dark:hover:bg-slate-800 transition-all group">
                                 <div className="flex items-center gap-4">
                                     <div className={`p-3 rounded-2xl ${tx.type === 'credit' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
-                                        {tx.type === 'credit' ? <ArrowDownLeft className="w-6 h-6" /> : <ArrowUpRight className="w-6 h-6" />}
+                                        {tx.type === 'credit' ? <ArrowDownLeft className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
                                     </div>
                                     <div>
                                         <h5 className="font-bold">{tx.title}</h5>
@@ -216,14 +216,14 @@ const Wallet = () => {
 
                                 {paymentStep === 2 && (
                                     <div className="flex flex-col items-center justify-center py-8 space-y-6 text-center">
-                                        <div className="w-20 h-20 border-4 border-primary-100 border-t-primary-600 rounded-full animate-spin"></div>
+                                        <div className="w-14 h-14 border-4 border-primary-100 border-t-primary-600 rounded-full animate-spin"></div>
                                         <div>
                                             <h4 className="text-xl font-bold mb-1">Processing Payment</h4>
                                             <p className="text-slate-500">Do not close this window or press back.</p>
                                         </div>
                                         <div className="flex items-center gap-4 p-4 bg-slate-100 dark:bg-slate-800 rounded-2xl w-full">
                                             <div className="p-3 bg-white dark:bg-slate-700 rounded-xl shadow-sm">
-                                                <Smartphone className="w-6 h-6 text-primary-600" />
+                                                <Smartphone className="w-5 h-5 text-primary-600" />
                                             </div>
                                             <div className="text-left">
                                                 <p className="text-xs font-bold text-slate-400 uppercase">Redirecting to</p>
@@ -235,7 +235,7 @@ const Wallet = () => {
 
                                 {paymentStep === 3 && (
                                     <div className="flex flex-col items-center justify-center py-8 space-y-6 text-center">
-                                        <div className="w-24 h-24 bg-green-100 dark:bg-green-950/50 rounded-full flex items-center justify-center text-green-600 animate-bounce">
+                                        <div className="w-12 h-12 bg-green-100 dark:bg-green-950/50 rounded-full flex items-center justify-center text-green-600 animate-bounce">
                                             <CheckCircle2 className="w-12 h-12" />
                                         </div>
                                         <div>

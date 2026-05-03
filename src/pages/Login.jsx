@@ -120,10 +120,10 @@ const Login = () => {
             >
                 <div className="text-center mb-8">
                     <div className="inline-flex p-3 bg-primary-600 rounded-2xl shadow-xl shadow-primary-600/30 mb-4 animate-float">
-                        <Leaf className="text-white w-8 h-8" />
+                        <Leaf className="text-white w-5 h-5" />
                     </div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-primary-600 to-green-500 bg-clip-text text-transparent">GramAI</h1>
-                    <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium">Empowering Smart Villages with AI</p>
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-primary-600 to-green-500 bg-clip-text text-transparent">Gram Service</h1>
+                    <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium">Digital Hub for Odisha Farmers</p>
                 </div>
 
                 <div className="glass-card p-8 rounded-3xl">
@@ -242,7 +242,7 @@ const Login = () => {
                                     className="btn-primary w-full py-4 flex items-center justify-center gap-2 text-lg disabled:opacity-70"
                                 >
                                     {isVerifying ? (
-                                        <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                                     ) : (
                                         <>Verify & Proceed <CheckCircle2 className="w-5 h-5" /></>
                                     )}

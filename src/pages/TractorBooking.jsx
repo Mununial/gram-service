@@ -16,31 +16,31 @@ import { toast } from 'react-toastify';
 
 /* ─── Static Demo Data ─────────────────────────────────── */
 const DRIVER = {
-    name: { en: 'Raju Bhai', or: 'ରାଜୁ ଭାଇ' },
-    vehicle: { en: 'Mahindra 575 DI', or: 'ମହିନ୍ଦ୍ରା ୫୭୫ DI' },
-    experience: { en: '8 years', or: '୮ ବର୍ଷ' },
-    rating: 4.8, reviews: 214, phone: '6370998587',
-    distance: { en: '2.3 km', or: '୨.୩ କିମି' },
-    id: 'OD-RJ-0471', avatar: 'RB'
+    name: { en: 'Raju Patil', od: 'ରାଜୁ ପାଟିଲ' },
+    vehicle: { en: 'Mahindra 575 DI', od: 'ମହିନ୍ଦ୍ରା 575 DI' },
+    experience: { en: '8 years', od: '8 ବର୍ଷ' },
+    rating: 4.8, reviews: 214, phone: '9876543210',
+    distance: { en: '2.3 km', od: '2.3 କିମି' },
+    id: 'MH-12-RJ-0471', avatar: 'RP'
 };
 
 const ALL_MACHINES = [
-    { id: 'rotavator', name: { en: 'Rotavator (7ft)', or: 'ରୋଟାଭେଟର' }, price: 800, eta: { en: '10 min', or: '୧୦ ମିନିଟ୍' }, hp: '45HP', rating: 4.7, reviews: 128, badge: { en: 'Most Booked', or: 'ସର୍ବାଧିକ ବୁକିଂ' }, bc: 'green', desc: { en: 'Best for Paddy field preparation', or: 'ଧାନ ଜମି ପାଇଁ ସବୁଠୁ ଭଲ' } },
-    { id: 'cultivator', name: { en: 'Cultivator (9 Tyres)', or: 'କଲ୍ଟିଭେଟର' }, price: 600, eta: { en: '15 min', or: '୧୫ ମିନିଟ୍' }, hp: '35HP', rating: 4.5, reviews: 92, badge: { en: 'Budget Pick', or: 'ଶସ୍ତା' }, bc: 'blue', desc: { en: 'Ideal for dry soil loosening', or: 'ଖରାଟିଆ ଚାଷ ପାଇଁ ଉପଯୁକ୍ତ' } },
-    { id: 'plough', name: { en: 'MB Plough', or: 'ହଳ ଲଙ୍ଗଳ' }, price: 900, eta: { en: '20 min', or: '୨୦ ମିନିଟ୍' }, hp: '50HP', rating: 4.6, reviews: 110, badge: { en: 'Heavy Duty', or: 'ଭାରୀ ଚାଷ' }, bc: 'orange', desc: { en: 'Deep tilling for tough fields', or: 'ଟାଣ ମାଟି ପାଇଁ ଗଭୀର ଚାଷ' } },
-    { id: 'leveller', name: { en: 'Laser Leveller', or: 'ଲେଜର ଲେଭେଲର' }, price: 1200, eta: { en: '1 day', or: '୧ ଦିନ' }, hp: '55HP', rating: 4.8, reviews: 76, badge: { en: 'Premium', or: 'ପ୍ରିମିୟମ୍' }, bc: 'purple', desc: { en: 'Precision field levelling', or: 'ଜମିକୁ ସମାନ କରିବା ପାଇଁ' } }
+    { id: 'rotavator', name: { en: 'Rotavator (7ft)', od: 'ରୋଟାଭେଟର' }, price: 800, eta: { en: '10 min', od: '10 ମିନିଟ୍' }, hp: '45HP', rating: 4.7, reviews: 128, badge: { en: 'Most Booked', od: 'ସର୍ବାଧିକ ବୁକିଂ' }, bc: 'green', desc: { en: 'Best for Paddy field preparation', od: 'ଧାନ ଚାଷ ପାଇଁ ସର୍ବୋତ୍ତମ' } },
+    { id: 'cultivator', name: { en: 'Cultivator (9 Tyres)', od: 'କଲ୍ଟିଭେଟର' }, price: 600, eta: { en: '15 min', od: '15 ମିନିଟ୍' }, hp: '35HP', rating: 4.5, reviews: 92, badge: { en: 'Budget Pick', od: 'ଶସ୍ତା' }, bc: 'blue', desc: { en: 'Ideal for soil loosening', od: 'ମାଟି ହାଲୁକା କରିବା ପାଇଁ' } },
+    { id: 'plough', name: { en: 'MB Plough', od: 'ଲଙ୍ଗଳ' }, price: 900, eta: { en: '20 min', od: '20 ମିନିଟ୍' }, hp: '50HP', rating: 4.6, reviews: 110, badge: { en: 'Heavy Duty', od: 'କଠିନ କାମ' }, bc: 'orange', desc: { en: 'Deep tilling for tough fields', od: 'କଠିନ ଜମି ପାଇଁ ଗଭୀର ହଳ' } },
+    { id: 'leveller', name: { en: 'Laser Leveller', od: 'ଲେଜର ଲେଭେଲର' }, price: 1200, eta: { en: '1 day', od: '1 ଦିନ' }, hp: '55HP', rating: 4.8, reviews: 76, badge: { en: 'Premium', od: 'ପ୍ରିମିୟମ୍' }, bc: 'purple', desc: { en: 'Precision field levelling', od: 'ଜମି ସମତଳ କରିବା ପାଇଁ' } }
 ];
 
 const CATEGORIES = [
-    { id: 'prep', label: { en: 'Land Prep', or: 'ଜମି ପ୍ରସ୍ତୁତି' }, Icon: Tractor, color: 'green', machines: ALL_MACHINES },
+    { id: 'prep', label: { en: 'Land Prep', od: 'ଜମି ପ୍ରସ୍ତୁତି' }, Icon: Tractor, color: 'green', machines: ALL_MACHINES },
     {
-        id: 'sowing', label: { en: 'Sowing', or: 'ବୁଣାବୁଣି' }, Icon: Sprout, color: 'emerald', machines: [
-            { id: 'seed_drill', name: { en: 'Auto Seed Drill', or: 'ଅଟୋ ସିଡ୍ ଡ୍ରିଲ୍' }, price: 1000, eta: { en: '30 min', or: '୩୦ ମିନିଟ୍' }, hp: '40HP', rating: 4.6, reviews: 85, badge: { en: 'Precision', or: 'ସଠିକ୍' }, bc: 'green', desc: { en: 'Uniform seed placement', or: 'ସମାନ ଭାବେ ବିହନ ବୁଣିବା' } }
+        id: 'sowing', label: { en: 'Sowing', od: 'ବୁଣିବା' }, Icon: Sprout, color: 'emerald', machines: [
+            { id: 'seed_drill', name: { en: 'Auto Seed Drill', od: 'ଅଟୋ ସିଡ୍ ଡ୍ରିଲ୍' }, price: 1000, eta: { en: '30 min', od: '30 ମିନିଟ୍' }, hp: '40HP', rating: 4.6, reviews: 85, badge: { en: 'Precision', od: 'ସଠିକ୍' }, bc: 'green', desc: { en: 'Uniform seed placement', od: 'ସମାନ ମଞ୍ଜି ବୁଣିବା' } }
         ]
     },
     {
-        id: 'harvest', label: { en: 'Harvest', or: 'ଅମଳ' }, Icon: Scissors, color: 'amber', machines: [
-            { id: 'combine', name: { en: 'Combine Harvester', or: 'ହାର୍ଭେଷ୍ଟର' }, price: 1800, eta: { en: '45 min', or: '୪୫ ମିନିଟ୍' }, hp: '75HP', rating: 4.9, reviews: 145, badge: { en: '#1 Choice', or: 'ନମ୍ବର ୧' }, bc: 'orange', desc: { en: 'Wheat & Paddy harvesting', or: 'ଧାନ ଓ ଗହମ ଅମଳ' } }
+        id: 'harvest', label: { en: 'Harvest', od: 'ଅମଳ' }, Icon: Scissors, color: 'amber', machines: [
+            { id: 'combine', name: { en: 'Combine Harvester', od: 'କମ୍ବାଇନ୍ ହାର୍ଭେଷ୍ଟର' }, price: 1800, eta: { en: '45 min', od: '45 ମିନିଟ୍' }, hp: '75HP', rating: 4.9, reviews: 145, badge: { en: '#1 Choice', od: 'ନମ୍ବର 1' }, bc: 'orange', desc: { en: 'Wheat & Paddy harvesting', od: 'ଗହମ ଏବଂ ଧାନ ଅମଳ' } }
         ]
     }
 ];
@@ -75,33 +75,33 @@ const t_ui = {
         timeSpent: 'Time Spent',
         rateService: 'How was the service?'
     },
-    or: {
-        rentTractor: 'ଟ୍ରାକ୍ଟର ଭଡା', nearbyProviders: 'ପାଖାପାଖି ପ୍ରଦାନକାରୀ ଉପଲବ୍ଧ', findMachinery: 'ମେସିନ୍ ଖୋଜନ୍ତୁ',
-        useGPS: 'ପ୍ରକୃତ ନିକଟସ୍ଥ ସ୍ଥାନ (GPS)', villagePlaceholder: 'ଗ୍ରାମର ନାମ ଦିଅନ୍ତୁ', plotPlaceholder: 'ପ୍ଲଟ୍ ନମ୍ବର / ସ୍ଥାନ',
-        groupBooking: 'ଜମି ସମଷ୍ଟି ବୁକିଂ (-୨୦%)', groupHelp: 'ପଡୋଶୀ ଚାଷୀଙ୍କ ସହ ମିଶି ବୁକ୍ କରନ୍ତୁ',
-        selectService: 'ସେବା ଚୟନ', chooseNearby: 'ଭଲ ଯନ୍ତ୍ର ବାଛନ୍ତୁ', paymentMethod: 'ଟଙ୍କା ଦେବା ପଦ୍ଧତି',
-        cashUPI: 'ନଗଦ / UPI', kisanCredit: 'କିଷାନ କ୍ରେଡ଼ିଟ୍ (ପରେ ଦିଅନ୍ତୁ)', payLaterDesc: 'ଫସଲ ଅମଳ ପରେ ଦିଅନ୍ତୁ (0% ସୁଧ)',
-        total: 'ମୋଟ୍', finding: 'ନିକଟସ୍ଥ ମେସିନ୍ ଖୋଜା ଚାଲିଛି...', matching: 'ସବୁଠୁ ପାଖ ପ୍ରଦାନକାରୀଙ୍କ ସହ ଯୋଡୁଛି',
+    od: {
+        rentTractor: 'ଟ୍ରାକ୍ଟର ଭଡାରେ ନିଅନ୍ତୁ', nearbyProviders: 'ନିକଟସ୍ଥ ପ୍ରଦାନକାରୀ ଉପଲବ୍ଧ', findMachinery: 'ମେସିନାରୀ ଖୋଜନ୍ତୁ',
+        useGPS: 'ବର୍ତ୍ତମାନର ଜିପିଏସ୍ ବ୍ୟବହାର କରନ୍ତୁ', villagePlaceholder: 'ଗାଁ ନାମ ଲେଖନ୍ତୁ', plotPlaceholder: 'ପ୍ଲଟ୍ ନମ୍ବର / ଲ୍ୟାଣ୍ଡମାର୍କ',
+        groupBooking: 'ଛୋଟ ଜମି ଗ୍ରୁପ୍ ବୁକିଂ (-20%)', groupHelp: 'ଇନ୍ଧନ ଖର୍ଚ୍ଚ ବଞ୍ଚାଇବାକୁ ପଡୋଶୀମାନଙ୍କ ସହିତ ବୁକ୍ କରନ୍ତୁ',
+        selectService: 'ସେବା ବାଛନ୍ତୁ', chooseNearby: 'ନିକଟସ୍ଥ ମେସିନାରୀ ବାଛନ୍ତୁ', paymentMethod: 'ପେମେଣ୍ଟ ପ୍ରଣାଳୀ',
+        cashUPI: 'ନଗଦ / UPI', kisanCredit: 'କିଷାନ କ୍ରେଡିଟ୍ / ପରେ ଦିଅନ୍ତୁ', payLaterDesc: 'ଅମଳ ପରେ ଦିଅନ୍ତୁ (0% ସୁଧ)',
+        total: 'ମୋଟ', finding: 'ନିକଟତମ ପ୍ରଦାନକାରୀଙ୍କୁ ଖୋଜୁଛି...', matching: 'ନିକଟସ୍ଥ ଅପରେଟରଙ୍କ ସହ ସଂଯୋଗ କରାଯାଉଛି',
         arriving: 'ଟ୍ରାକ୍ଟର ଆସୁଛି!', eta: 'ସମୟ', dist: 'ଦୂରତା', complete: 'ସେବା ସମ୍ପୂର୍ଣ୍ଣ ହେଲା!',
-        download: 'ବିଲ୍ ଡାଉନଲୋଡ୍', bookNew: 'ନୂଆ ବୁକିଂ', report: 'ରିପୋର୍ଟ',
-        joining: 'ନିକଟସ୍ଥ ସମୂହ ବୁକିଂ ସହ ଯୋଡୁଛି...', groupActive: 'ସମୂହ ସକ୍ରିୟ: ୪ ପଡୋଶୀ ଚାଷୀ ଯୋଡି ହୋଇଛନ୍ତି',
-        serviceStarted: 'ସେବା ଆରମ୍ଭ', workProgress: 'କାମର ପ୍ରଗତି', minsLeft: 'ମିନିଟ୍ ବାକି',
-        loc_fixed: '📍 GPS ଟ୍ରାକିଂ ସକ୍ରିୟ', callFeedbackTitle: 'କଲ୍ ରିପୋର୍ଟ', didPickUp: 'ପ୍ରଦାନକାରୀ କଲ୍ ଉଠାଇଲେ କି?',
+        download: 'ରସିଦ ଡାଉନଲୋଡ୍ କରନ୍ତୁ', bookNew: 'ନୂଆ ସେବା ବୁକ୍ କରନ୍ତୁ', report: 'ଅଭିଯୋଗ କରନ୍ତୁ',
+        joining: 'ନିକଟସ୍ଥ ଟ୍ରାକ୍ଟର ଗୋଷ୍ଠୀରେ ଯୋଗ ଦିଆଯାଉଛି...', groupActive: 'ଗ୍ରୁପ୍ ସକ୍ରିୟ: 4 ପଡୋଶୀ ଅନଲାଇନ୍',
+        serviceStarted: 'ସେବା ଆରମ୍ଭ ହେଲା', workProgress: 'କ୍ଷେତ କାର୍ଯ୍ୟ ପ୍ରଗତି', minsLeft: 'ମିନିଟ୍ ବାକି ଅଛି',
+        loc_fixed: '📍 ଜିପିଏସ୍ ଟ୍ରାକିଂ ସକ୍ରିୟ', callFeedbackTitle: 'କଲ୍ ଫିଡବ୍ୟାକ୍', didPickUp: 'କଣ ପ୍ରଦାନକାରୀ କଲ୍ ଉଠାଇଲେ?',
         isComing: 'ରାଜୁ ଭାଇ ଆସୁଛନ୍ତି କି?', driverStatus: 'ଡ୍ରାଇଭର ସ୍ଥିତି', coming: 'ହଁ, ଆସୁଛନ୍ତି',
-        notPicking: 'ଉଠାଉ ନାହାଁନ୍ତି', busy: 'ବ୍ୟସ୍ତ / କଭରେଜ୍ ବାହାରେ', lateReply: 'ପରେ ଆସିବାକୁ କହିଲେ',
-        submit: 'ରିପୋର୍ଟ ଦିଅନ୍ତୁ',
-        startWorkPrompt: 'ରାଜୁ ଭାଇ ପହଞ୍ଚିବା ପରେ କାମ ଆରମ୍ଭ କରନ୍ତୁ',
-        finishWorkPrompt: 'ଆପଣଙ୍କ ଜମିରେ କାମ ସରିବା ପରେ ଏଠାରେ କ୍ଲିକ୍ କରନ୍ତୁ',
-        startWorkBtn: 'କାମ ଆରମ୍ଭ କରନ୍ତୁ →',
-        finishWorkBtn: 'କାମ ଶେଷ କରନ୍ତୁ',
-        landSize: 'ଜମିର ପରିମାଣ',
+        notPicking: 'ଉଠାଉ ନାହାଁନ୍ତି', busy: 'ବ୍ୟସ୍ତ / ପହଞ୍ଚ ବାହାରେ', lateReply: 'ଆହୁରି ଅପେକ୍ଷା କରିବାକୁ କହିଛନ୍ତି',
+        submit: 'ଫିଡବ୍ୟାକ୍ ଦିଅନ୍ତୁ',
+        startWorkPrompt: 'ରାଜୁ ଭାଇ ଆପଣଙ୍କ କ୍ଷେତରେ ପହଞ୍ଚିବା ପରେ ହିଁ ଆରମ୍ଭ କରନ୍ତୁ',
+        finishWorkPrompt: 'ଆପଣଙ୍କ ପ୍ଲଟରେ କାମ ସରିବା ପରେ ଫିନିସ୍ ଦବାନ୍ତୁ',
+        startWorkBtn: 'ଏବେ କାମ ଆରମ୍ଭ କରନ୍ତୁ →',
+        finishWorkBtn: 'କାମ ଶେଷ ଏବଂ ନିଶ୍ଚିତ କରନ୍ତୁ',
+        landSize: 'ଜମି ଆକାର',
         acre: 'ଏକର',
         guntha: 'ଗୁଣ୍ଠ',
         estTime: 'ଆନୁମାନିକ ସମୟ',
         estCost: 'ଆନୁମାନିକ ଖର୍ଚ୍ଚ',
-        finalBill: 'ବିଲ୍ ର ବିବରଣୀ',
-        rate: 'ଭଡା (ଘଣ୍ଟା)',
-        timeSpent: 'ସମୟ ଲାଗିଲା',
+        finalBill: 'ଅନ୍ତିମ ବିଲ୍ ସାରାଂଶ',
+        rate: 'ହାର',
+        timeSpent: 'ଖର୍ଚ୍ଚ ହୋଇଥିବା ସମୟ',
         rateService: 'ସେବା କିପରି ଥିଲା?'
     }
 };
@@ -269,7 +269,7 @@ const TractorBooking = () => {
 
     const handleGPS = () => {
         setLocating(true);
-        toast.info(lang === 'or' ? '📍 ପ୍ରକୃତ ସ୍ଥାନ ଖୋଜା ଚାଲିଛି...' : '📍 Fetching precise real-time location...');
+        toast.info(lang === 'od' ? '📍 ସଠିକ୍ ରିଅଲ୍-ଟାଇମ୍ ଲୋକେସନ୍ ଖୋଜୁଛି...' : '📍 Fetching precise real-time location...');
 
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
@@ -285,13 +285,13 @@ const TractorBooking = () => {
                         setVillage(placeName); setLocation(fullLoc); setLocating(false); setStage('category');
                         toast.success(`${l.loc_fixed}: ${fullLoc}`);
                     } catch (err) {
-                        setVillage('Patia'); setLocation('Patia, Bhubaneswar'); setLocating(false); setStage('category');
-                        toast.success('📍 Patia, Bhubaneswar');
+                        setVillage('Khandagiri'); setLocation('Khandagiri, Bhubaneswar'); setLocating(false); setStage('category');
+                        toast.success('📍 Khandagiri, Bhubaneswar');
                     }
                 },
                 (err) => {
-                    setLocating(false); setVillage('Patia'); setLocation('Patia, Bhubaneswar'); setStage('category');
-                    toast.error(lang === 'or' ? 'GPS ମିଳିଲା ନାହିଁ, ହାତରେ ଲେଖନ୍ତୁ' : 'GPS error. Using Demo Location: Patia');
+                    setLocating(false); setVillage('Khandagiri'); setLocation('Khandagiri, Bhubaneswar'); setStage('category');
+                    toast.error(lang === 'od' ? 'ଜିପିଏସ୍ ମିଳିଲା ନାହିଁ, ଦୟାକରି ଠିକଣା ପ୍ରବେଶ କରନ୍ତୁ' : 'GPS error. Using Demo Location: Khandagiri');
                 }
             );
         } else {
@@ -307,7 +307,7 @@ const TractorBooking = () => {
 
     const submitFeedback = () => {
         if (!callOutcome) return;
-        toast.success(lang === 'or' ? 'ଫିଡବ୍ୟାକ୍ ଗ୍ରହଣ କରାଗଲା' : 'Feedback recorded. Admin notified.');
+        toast.success(lang === 'od' ? 'ଫିଡବ୍ୟାକ୍ ରେକର୍ଡ ହେଲା' : 'Feedback recorded. Admin notified.');
         setShowCallFeedback(false);
     };
 
@@ -346,7 +346,7 @@ const TractorBooking = () => {
                         className="absolute bottom-0 left-0 right-0 z-20 p-4 bg-gradient-to-t from-black/20 to-transparent flex justify-center">
                         <div className="w-full max-w-md bg-white dark:bg-slate-900 p-5 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-800">
                             <div className="flex items-center gap-3 mb-4">
-                                <div className="w-10 h-10 bg-green-500 rounded-2xl flex items-center justify-center shadow-lg"><Tractor className="w-5 h-5 text-white" /></div>
+                                <div className="w-5 h-5 bg-green-500 rounded-2xl flex items-center justify-center shadow-lg"><Tractor className="w-5 h-5 text-white" /></div>
                                 <div><h2 className="text-lg font-black">{l.rentTractor}</h2><p className="text-[10px] text-slate-500 font-bold">{l.nearbyProviders}</p></div>
                                 <div className="ml-auto flex items-center gap-1 bg-green-100 dark:bg-green-900/30 px-3 py-1 rounded-full"><Signal className="w-3 h-3 text-green-600 animate-pulse" /><span className="text-[9px] font-black text-green-700 dark:text-green-400">Stable</span></div>
                             </div>
@@ -378,7 +378,7 @@ const TractorBooking = () => {
                                 </div>
                                 <button type="button" onClick={() => setIsGroup(!isGroup)}
                                     className={`w-full flex items-center gap-3 p-3 rounded-2xl border transition-all ${isGroup ? 'bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800' : 'bg-slate-50 border-transparent dark:bg-slate-800'}`}>
-                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${isGroup ? 'bg-green-500 text-white' : 'bg-slate-200 text-slate-400 dark:bg-slate-700'}`}><Users className="w-4 h-4" /></div>
+                                    <div className={`w-5 h-5 rounded-full flex items-center justify-center ${isGroup ? 'bg-green-500 text-white' : 'bg-slate-200 text-slate-400 dark:bg-slate-700'}`}><Users className="w-4 h-4" /></div>
                                     <div className="text-left flex-1"><p className="text-xs font-black">{l.groupBooking}</p><p className="text-[9px] text-slate-500">{l.groupHelp}</p></div>
                                     <div className={`w-9 h-5 rounded-full p-1 transition-colors ${isGroup ? 'bg-green-500' : 'bg-slate-300 dark:bg-slate-600'}`}><div className={`w-3 h-3 bg-white rounded-full transition-all ${isGroup ? 'translate-x-4' : 'translate-x-0'}`} /></div>
                                 </button>
@@ -412,7 +412,7 @@ const TractorBooking = () => {
                             <button onClick={resetAll} className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full"><X className="w-4 h-4" /></button>
                         </div>
                         {isGroup && <div className="bg-green-500 text-white p-3 rounded-2xl mb-4 flex items-center gap-3 shadow-lg"><Users className="w-5 h-5" /><p className="text-xs font-black">{l.groupActive}</p></div>}
-                        <div className="grid grid-cols-3 gap-2">{CATEGORIES.map(cat => (<button key={cat.id} onClick={() => handleCatSelect(cat)} className="flex flex-col items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl hover:border-green-400 border border-transparent transition-all group "><div className="w-10 h-10 bg-white dark:bg-slate-700 rounded-xl flex items-center justify-center mb-2 shadow-sm group-hover:scale-110"><cat.Icon className="w-5 h-5 text-green-600" /></div><h4 className="font-bold text-[10px] text-center">{getVal(cat.label)}</h4></button>))}</div>
+                        <div className="grid grid-cols-3 gap-2">{CATEGORIES.map(cat => (<button key={cat.id} onClick={() => handleCatSelect(cat)} className="flex flex-col items-center p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl hover:border-green-400 border border-transparent transition-all group "><div className="w-5 h-5 bg-white dark:bg-slate-700 rounded-xl flex items-center justify-center mb-2 shadow-sm group-hover:scale-110"><cat.Icon className="w-5 h-5 text-green-600" /></div><h4 className="font-bold text-[10px] text-center">{getVal(cat.label)}</h4></button>))}</div>
                     </SlidePanel>
                 )}
 
@@ -433,14 +433,14 @@ const TractorBooking = () => {
                             <p className="text-[8px] text-slate-400 mt-1 italic">*Final cost based on actual time taken</p>
                         </div>
                         <div className="space-y-2">
-                            <button onClick={() => handlePay('cash')} className="w-full flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border hover:border-green-500 transition-all"><div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center text-green-600 font-black">₹</div><div className="text-left"><p className="text-xs font-black">{l.cashUPI}</p><p className="text-[9px] text-slate-500">Pay directly after service</p></div></button>
-                            <button onClick={() => handlePay('credit')} className="w-full flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border hover:border-amber-500 transition-all"><div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center"><ShieldCheck className="w-5 h-5 text-amber-600" /></div><div className="text-left"><p className="text-xs font-black">{l.kisanCredit}</p><p className="text-[9px] text-slate-500">{l.payLaterDesc}</p></div></button>
+                            <button onClick={() => handlePay('cash')} className="w-full flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border hover:border-green-500 transition-all"><div className="w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center text-green-600 font-black">₹</div><div className="text-left"><p className="text-xs font-black">{l.cashUPI}</p><p className="text-[9px] text-slate-500">Pay directly after service</p></div></button>
+                            <button onClick={() => handlePay('credit')} className="w-full flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800 rounded-2xl border hover:border-amber-500 transition-all"><div className="w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center"><ShieldCheck className="w-5 h-5 text-amber-600" /></div><div className="text-left"><p className="text-xs font-black">{l.kisanCredit}</p><p className="text-[9px] text-slate-500">{l.payLaterDesc}</p></div></button>
                         </div>
                     </SlidePanel>
                 )}
 
                 {stage === 'finding' && (
-                    <div className="absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6"><motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] w-full max-w-sm text-center"><div className="w-20 h-20 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 animate-pulse">🚜</div><h3 className="text-lg font-black mb-1">{isGroup ? l.joining : l.finding}</h3><p className="text-slate-400 text-xs font-bold mb-6">{l.matching}</p><div className="w-10 h-1.5 bg-green-500 rounded-full mx-auto animate-bounce" /></motion.div></div>
+                    <div className="absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6"><motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] w-full max-w-sm text-center"><div className="w-14 h-14 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 animate-pulse">🚜</div><h3 className="text-lg font-black mb-1">{isGroup ? l.joining : l.finding}</h3><p className="text-slate-400 text-xs font-bold mb-6">{l.matching}</p><div className="w-10 h-1.5 bg-green-500 rounded-full mx-auto animate-bounce" /></motion.div></div>
                 )}
 
                 {stage === 'arriving' && (
@@ -465,7 +465,7 @@ const TractorBooking = () => {
                             {showCallFeedback && (
                                 <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
                                     className="absolute inset-0 z-50 bg-white dark:bg-slate-900 rounded-[2rem] p-6 flex flex-col items-center justify-center text-center">
-                                    <div className="w-16 h-16 bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-4"><Phone className="w-8 h-8 text-blue-500" /></div>
+                                    <div className="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-4"><Phone className="w-5 h-5 text-blue-500" /></div>
                                     <h3 className="text-xl font-black mb-1">{l.callFeedbackTitle}</h3>
                                     <p className="text-slate-500 text-xs font-bold mb-6">{l.isComing}</p>
 
@@ -533,9 +533,9 @@ const TractorBooking = () => {
                                         {[1, 2, 3, 4, 5].map(s => (
                                             <button key={s} onClick={() => {
                                                 setUserRating(s);
-                                                toast.success(lang === 'or' ? 'ଧନ୍ୟବାଦ!' : 'Thank you for rating!');
+                                                toast.success(lang === 'od' ? 'ଧନ୍ୟବାଦ!' : 'Thank you for rating!');
                                             }} className="transition-transform active:scale-90">
-                                                <Star className={`w-8 h-8 ${s <= userRating ? 'text-amber-400 fill-amber-400' : 'text-slate-200 dark:text-slate-700'}`} />
+                                                <Star className={`w-5 h-5 ${s <= userRating ? 'text-amber-400 fill-amber-400' : 'text-slate-200 dark:text-slate-700'}`} />
                                             </button>
                                         ))}
                                     </div>

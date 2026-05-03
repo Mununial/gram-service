@@ -11,7 +11,7 @@ const FarmingSolutions = () => {
     const solutions = [
         {
             id: 1,
-            title: { en: "Yellowing of Rice Leaves", hi: "चावल की पत्तियों का पीलापन", or: "ଧାନ ଗଛର ପତ୍ର ହଳଦିଆ ପଡିବା" },
+            title: { en: "Yellowing of Rice Leaves", hi: "चावल की पत्तियों का पीलापन", od: "भात पिकाची पाने पिवळी पडणे" },
             category: "Disease",
             severity: "High",
             desc: "Often caused by Nitrogen deficiency or Bacterial Leaf Blight.",
@@ -22,7 +22,7 @@ const FarmingSolutions = () => {
         },
         {
             id: 2,
-            title: { en: "White Grubs in Soil", hi: "मिट्टी में सफेद ग्रब", or: "ମାଟିରେ ଧଳା ପୋକ" },
+            title: { en: "White Grubs in Soil", hi: "मिट्टी में सफेद ग्रब", od: "मातीतील पांढरी हुमणी" },
             category: "Pest",
             severity: "High",
             desc: "Larvae eating roots causing wilting.",
@@ -33,7 +33,7 @@ const FarmingSolutions = () => {
         },
         {
             id: 3,
-            title: { en: "Low Wheat Yield", hi: "गेहूं की कम उपज", or: "ଗହମ ଅମଳ କମିବା" },
+            title: { en: "Low Wheat Yield", hi: "गेहूं की कम उपज", od: "गहू उत्पादन कमी होणे" },
             category: "Management",
             severity: "Medium",
             desc: "Late sowing or improper irrigation timing.",
@@ -44,7 +44,7 @@ const FarmingSolutions = () => {
         },
         {
             id: 4,
-            title: { en: "Tomato Fruit Rot", hi: "टमाटर सड़न", or: "ଟମାଟୋ ପଚା ରୋଗ" },
+            title: { en: "Tomato Fruit Rot", hi: "टमाटर सड़न", od: "टोमॅटो फळ सडणे" },
             category: "Disease",
             severity: "High",
             desc: "Caused by fungal infection due to excess moisture.",
@@ -61,7 +61,7 @@ const FarmingSolutions = () => {
         (selectedCategory === 'All' || s.category === selectedCategory) &&
         (s.title['en'].toLowerCase().includes(searchQuery.toLowerCase()) ||
             s.title['hi']?.includes(searchQuery) ||
-            s.title['or']?.includes(searchQuery))
+            s.title['od']?.includes(searchQuery))
     );
 
     return (
@@ -71,7 +71,7 @@ const FarmingSolutions = () => {
                     Community & Expert Help
                 </span>
                 <h2 className="text-4xl font-black text-slate-900 dark:text-white">
-                    {lang === 'or' ? 'କୃଷି ସମାଧାନ' : 'Farming Solutions'}
+                    {lang === 'od' ? 'कृषी उपाय' : 'Farming Solutions'}
                 </h2>
                 <p className="text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
                     Find expert-verified solutions to common farming problems or ask the community for help.
@@ -153,7 +153,7 @@ const FarmingSolutions = () => {
                                     </p>
                                 </div>
                                 {item.img && (
-                                    <img src={item.img} alt="Solution" className="absolute -right-2 -bottom-2 w-20 h-20 object-contain opacity-80" />
+                                    <img src={item.img} alt="Solution" className="absolute -right-2 -bottom-2 w-14 h-14 object-contain opacity-80" />
                                 )}
                             </div>
 
@@ -184,7 +184,7 @@ const FarmingSolutions = () => {
                         <p className="text-primary-100 font-medium text-lg">Post your problem and get help from 500+ experts and farmers.</p>
                     </div>
                     <button className="bg-white text-primary-600 px-8 py-4 rounded-2xl font-black text-lg shadow-xl hover:scale-105 transition-transform flex items-center gap-3">
-                        <HelpCircle className="w-6 h-6" /> Ask Community
+                        <HelpCircle className="w-5 h-5" /> Ask Community
                     </button>
                 </div>
             </div>

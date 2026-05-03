@@ -5,22 +5,15 @@ import Navbar from './components/layout/Navbar';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import TractorBooking from './pages/TractorBooking';
-import ServiceProviders from './pages/ServiceProviders';
 import AICropScan from './pages/AICropScan';
-import AIChatbot from './pages/AIChatbot';
-import Wallet from './pages/Wallet';
 import AdminPanel from './pages/AdminPanel';
 import Notifications from './pages/Notifications';
-import Pricing from './pages/Pricing';
 import Register from './pages/Register';
 import ProviderHub from './pages/ProviderHub';
 import GovernmentSchemes from './pages/GovernmentSchemes';
 import FinancialPlanning from './pages/FinancialPlanning';
-import FarmCalculator from './pages/FarmCalculator';
-import FarmingSolutions from './pages/FarmingSolutions';
 import AgriMarket from './pages/AgriMarket';
 import LandLease from './pages/LandLease';
-import Logistics from './pages/Logistics';
 
 const ProtectedRoute = ({ children, roles = [] }) => {
   const { user, loading } = useAuth();
@@ -67,27 +60,9 @@ function App() {
                 </ProtectedRoute>
               } />
 
-              <Route path="/services" element={
-                <ProtectedRoute>
-                  <ServiceProviders />
-                </ProtectedRoute>
-              } />
-
               <Route path="/ai-scan" element={
                 <ProtectedRoute>
                   <AICropScan />
-                </ProtectedRoute>
-              } />
-
-              <Route path="/chatbot" element={
-                <ProtectedRoute>
-                  <AIChatbot />
-                </ProtectedRoute>
-              } />
-
-              <Route path="/wallet" element={
-                <ProtectedRoute>
-                  <Wallet />
                 </ProtectedRoute>
               } />
 
@@ -109,12 +84,6 @@ function App() {
                 </ProtectedRoute>
               } />
 
-              <Route path="/pricing" element={
-                <ProtectedRoute>
-                  <Pricing />
-                </ProtectedRoute>
-              } />
-
               <Route path="/provider-hub" element={
                 <ProtectedRoute roles={['provider']}>
                   <ProviderHub />
@@ -133,18 +102,6 @@ function App() {
                 </ProtectedRoute>
               } />
 
-              <Route path="/farm-calculator" element={
-                <ProtectedRoute>
-                  <FarmCalculator />
-                </ProtectedRoute>
-              } />
-
-              <Route path="/farming-solutions" element={
-                <ProtectedRoute>
-                  <FarmingSolutions />
-                </ProtectedRoute>
-              } />
-
               <Route path="/agri-market" element={
                 <ProtectedRoute>
                   <AgriMarket />
@@ -154,12 +111,6 @@ function App() {
               <Route path="/land-lease" element={
                 <ProtectedRoute>
                   <LandLease />
-                </ProtectedRoute>
-              } />
-
-              <Route path="/logistics" element={
-                <ProtectedRoute>
-                  <Logistics />
                 </ProtectedRoute>
               } />
             </Routes>

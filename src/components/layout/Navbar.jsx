@@ -18,7 +18,7 @@ const Navbar = ({ setSidebarOpen }) => {
 
     const languages = [
         { code: 'en', label: 'English', flag: '🇬🇧' },
-        { code: 'or', label: 'ଓଡ଼ିଆ', flag: '🇮🇳' },
+        { code: 'od', label: 'ଓଡ଼ିଆ', flag: '🇮🇳' },
         { code: 'hi', label: 'हिंदी', flag: '🇮🇳' }
     ];
 
@@ -30,9 +30,9 @@ const Navbar = ({ setSidebarOpen }) => {
                     onClick={() => setSidebarOpen(true)}
                     className="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all"
                 >
-                    <Menu className="w-6 h-6" />
+                    <Menu className="w-5 h-5" />
                 </button>
-                <span className="font-bold text-primary-600">GramAI</span>
+                <span className="font-bold text-primary-600">Gram Service</span>
             </div>
 
             <div className="flex-1 max-w-xl hidden md:flex relative group">
@@ -127,7 +127,7 @@ const Navbar = ({ setSidebarOpen }) => {
                     <button
                         type="button"
                         onClick={() => setShowProfileMenu(!showProfileMenu)}
-                        className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-green-600 flex items-center justify-center text-white font-bold shadow-lg shadow-primary-600/20 hover:scale-105 transition-all z-[61]"
+                        className="w-5 h-5 rounded-full bg-gradient-to-br from-primary-400 to-green-600 flex items-center justify-center text-white font-bold shadow-lg shadow-primary-600/20 hover:scale-105 transition-all z-[61]"
                     >
                         {user?.name?.[0] || 'U'}
                     </button>

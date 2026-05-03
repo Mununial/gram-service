@@ -116,7 +116,7 @@ const GpsMap = ({ activeTrack = null, className = "", externalCenter = null, onL
     const [selectedPOI, setSelectedPOI] = useState(null);
     const [showGovServices, setShowGovServices] = useState(true);
 
-    const [userLocation, setUserLocation] = useState({ lat: 20.2961, lng: 85.8245, name: 'Bhubaneswar' }); // Default to BBSR
+    const [userLocation, setUserLocation] = useState({ lat: 18.5204, lng: 73.8567, name: 'Bhubaneswar' }); // Default to Bhubaneswar
     const [locating, setLocating] = useState(false);
 
     // Sync with external center if provided
@@ -166,7 +166,7 @@ const GpsMap = ({ activeTrack = null, className = "", externalCenter = null, onL
                 (error) => {
                     console.error("GPS Error", error);
                     // Fallback to Bhubaneswar if denied
-                    setUserLocation({ lat: 20.2961, lng: 85.8245, name: 'Bhubaneswar (Default)' });
+                    setUserLocation({ lat: 18.5204, lng: 73.8567, name: 'Bhubaneswar (Default)' });
                     setLocating(false);
                     toast.warn("GPS Denied: Using default location");
                 }
@@ -313,7 +313,7 @@ const GpsMap = ({ activeTrack = null, className = "", externalCenter = null, onL
                         <div className="flex items-start justify-between">
                             <div className="flex items-start gap-4">
                                 <div className={`p-4 rounded-2xl ${selectedPOI.color} text-white shadow-lg`}>
-                                    <selectedPOI.icon className="w-8 h-8" />
+                                    <selectedPOI.icon className="w-5 h-5" />
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">

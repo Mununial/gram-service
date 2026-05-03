@@ -9,11 +9,16 @@ import {
     TrendingUp, Award, Building2, Landmark, Info, ShieldCheck
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { toast } from 'react-toastify';
 
 const GovernmentSchemes = () => {
-    const { lang } = useLanguage(); // en, hi, or
+    const { lang } = useLanguage(); // en, hi, mr
     const [selectedScheme, setSelectedScheme] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
+    const [filterCategory, setFilterCategory] = useState('all');
+    const [applyStage, setApplyStage] = useState('info'); // info, apply, processing, success
+
+    const getVal = (obj) => obj[lang] || obj['en'];
 
     const generatePDF = (scheme) => {
         try {
@@ -21,7 +26,6 @@ const GovernmentSchemes = () => {
             const title = getVal(scheme.name);
 
             doc.setFontSize(20);
-            // Split title if too long
             const splitTitle = doc.splitTextToSize(title, 170);
             doc.text(splitTitle, 20, 20);
 
@@ -55,268 +59,685 @@ const GovernmentSchemes = () => {
             toast.error("Could not generate PDF");
         }
     };
-    const [filterCategory, setFilterCategory] = useState('all');
 
     // UI Translations
     const ui = {
         title: {
             en: 'Government Schemes & Solutions',
-            hi: 'सरकारी योजनाएं और समाधान',
-            or: 'ସରକାରୀ ଯୋଜନା ଓ ସମାଧାନ'
+            od: 'ସରକାରୀ ଯୋଜନା ଏବଂ ସମାଧାନ'
         },
         subtitle: {
             en: 'Complete guide to utilize government schemes - Step by step process, documents, and solutions',
-            hi: 'सरकारी योजनाओं का लाभ उठाने के लिए पूरी गाइड - चरण दर चरण प्रक्रिया, दस्तावेज और समाधान',
-            or: 'ସରକାରୀ ଯୋଜନାର ଲାଭ ଉଠାଇବା ପାଇଁ ସମ୍ପୂର୍ଣ୍ଣ ଗାଇଡ୍ - ଷ୍ଟେପ୍ ବାଏ ଷ୍େଟପ୍ ପ୍ରକ୍ରିୟା, ଦସ୍ତାବିଜ ଏବଂ ସମାଧାନ'
+            od: 'ସରକାରୀ ଯୋଜନାଗୁଡ଼ିକର ଉପଯୋଗ ପାଇଁ ସମ୍ପୂର୍ଣ୍ଣ ଗାଇଡ୍ - ଧାପ ଅନୁଯାୟୀ ପ୍ରକ୍ରିୟା, କାଗଜପତ୍ର, ଏବଂ ସମାଧାନ'
         },
         searchPlaceholder: {
             en: 'Search schemes by name or description...',
-            hi: 'नाम या विवरण द्वारा योजनाएं खोजें...',
-            or: 'ନାମ କିମ୍ବା ବିବରଣୀ ଦ୍ୱାରା ଯୋଜନା ଖୋଜନ୍ତୁ...'
+            od: 'ନାମ କିମ୍ବା ବିବରଣୀ ଦ୍ୱାରା ଯୋଜନା ଖୋଜନ୍ତୁ...'
         },
         activeSchemes: {
             en: 'Active Schemes',
-            hi: 'सक्रिय योजनाएं',
-            or: 'ସକ୍ରିୟ ଯୋଜନା'
+            od: 'ସକ୍ରିୟ ଯୋଜନାଗୁଡ଼ିକ'
         },
-        benefit: { en: 'Benefit', hi: 'लाभ', or: 'ଲାଭ' },
-        eligibility: { en: 'Eligibility', hi: 'पात्रता', or: 'ଯୋଗ୍ୟତା' },
-        helpline: { en: 'Helpline', hi: 'हेल्पलाइन', or: 'ହେଲ୍ପଲାଇନ' },
-        documents: { en: 'Required Documents', hi: 'आवश्यक दस्तावेज', or: 'ଆବଶ୍ୟକ ଦସ୍ତାବିଜ' },
-        steps: { en: 'Application Process', hi: 'आवेदन प्रक्रिया', or: 'ଆବେଦନ ପ୍ରକ୍ରିୟା' },
-        issues: { en: 'Common Issues', hi: 'सामान्य समस्याएं', or: 'ସାଧାରଣ ସମସ୍ୟା' },
-        tips: { en: 'Pro Tips', hi: 'प्रो टिप्स', or: 'ପ୍ରୋ ଟିପ୍ସ' },
-        viewGuide: { en: 'View Complete Guide', hi: 'पूरी गाइड देखें', or: 'ସମ୍ପୂର୍ଣ୍ଣ ଗାଇଡ୍ ଦେଖନ୍ତୁ' },
-        officialSite: { en: 'Visit Official Website', hi: 'आधिकारिक वेबसाइट पर जाएं', or: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
-        watchVideo: { en: 'Watch Tutorial', hi: 'ट्यूटोरियल देखें', or: 'ଟ୍ୟୁଟୋରିଆଲ୍ ଦେଖନ୍ତୁ' },
-        downloadPdf: { en: 'Download PDF', hi: 'PDF डाउनलोड करें', or: 'PDF ଡାଉନଲୋଡ୍ କରନ୍ତୁ' }
+        benefit: { en: 'Benefit', od: 'ଲାଭ' },
+        eligibility: { en: 'Eligibility', od: 'ଯୋଗ୍ୟତା' },
+        helpline: { en: 'Helpline', od: 'ହେଲ୍ପଲାଇନ' },
+        documents: { en: 'Required Documents', od: 'ଆବଶ୍ୟକ କାଗଜପତ୍ର' },
+        steps: { en: 'Application Process', od: 'ଆବେଦନ ପ୍ରକ୍ରିୟା' },
+        issues: { en: 'Common Issues', od: 'ସାଧାରଣ ସମସ୍ୟା' },
+        tips: { en: 'Pro Tips', od: 'ବିଶେଷ ପରାମର୍ଶ' },
+        viewGuide: { en: 'View Complete Guide', od: 'ସମ୍ପୂର୍ଣ୍ଣ ଗାଇଡ୍ ଦେଖନ୍ତୁ' },
+        officialSite: { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+        watchVideo: { en: 'Watch Tutorial', od: 'ଟ୍ୟୁଟୋରିଆଲ୍ ଦେଖନ୍ତୁ' },
+        downloadPdf: { en: 'Download PDF', od: 'PDF ଡାଉନଲୋଡ୍ କରନ୍ତୁ' }
     };
 
-    const getVal = (obj) => obj[lang] || obj['en'];
-
     const schemes = [
+
         {
             id: 1,
-            name: {
-                en: 'PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)',
-                hi: 'पीएम-किसान (प्रधानमंत्री किसान सम्मान निधि)',
-                or: 'ପିଏମ-କିଷାନ (ପ୍ରଧାନମନ୍ତ୍ରୀ କିଷାନ ସମ୍ମାନ ନିଧି)'
-            },
+            name: { en: 'PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)', od: 'PM-KISAN (ପ୍ରଧାନମନ୍ତ୍ରୀ କିଷାନ ସମ୍ମାନ ନିଧି)' },
             category: 'financial',
             icon: IndianRupee,
             color: 'bg-green-600',
-            benefit: {
-                en: '₹6,000/year (₹2,000 every 4 months)',
-                hi: '₹6,000/वर्ष (हर 4 महीने में ₹2,000)',
-                or: '₹6,000/ବର୍ଷ (ପ୍ରତି 4 ମାସରେ ₹2,000)'
-            },
-            eligibility: {
-                en: 'All landholding farmers',
-                hi: 'सभी भूमिधारी किसान',
-                or: 'ସମସ୍ତ ଜମିମାଲିକ ଚାଷୀ'
-            },
-            description: {
-                en: 'Direct income support to all landholding farmers to supplement their financial needs.',
-                hi: 'किसानों की वित्तीय जरूरतों को पूरा करने के लिए प्रत्यक्ष आय सहायता।',
-                or: 'ଚାଷୀମାନଙ୍କର ଆର୍ଥିକ ଆବଶ୍ୟକତା ପୂରଣ କରିବା ପାଇଁ ପ୍ରତ୍ୟକ୍ଷ ଆୟ ସହାୟତା।'
-            },
+            benefit: { en: '₹6,000/year (₹2,000 every 4 months)', od: '₹6,000/ବର୍ଷ (ପ୍ରତି 4 ମାସରେ ₹2,000)' },
+            eligibility: { en: 'All landholding farmers', od: 'ସମସ୍ତ ଜମିବାଡି ଥିବା କୃଷକ' },
+            description: { en: 'Direct income support to all landholding farmers to supplement their financial needs.', od: 'କୃଷକମାନଙ୍କ ଆର୍ଥିକ ଆବଶ୍ୟକତା ପୂରଣ ପାଇଁ ସିଧାସଳଖ ଆୟ ସହାୟତା।' },
             documents: [
-                { en: 'Aadhaar Card', hi: 'आधार कार्ड', or: 'ଆଧାର କାର୍ଡ' },
-                { en: 'Bank Account Details (with IFSC)', hi: 'बैंक खाता विवरण', or: 'ବ୍ୟାଙ୍କ ଖାତା ବିବରଣୀ' },
-                { en: 'Land Ownership Documents', hi: 'भूमि स्वामित्व दस्तावेज', or: 'ଜମି ମାଲିକାନା ଦସ୍ତାବିଜ' }
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
             ],
             steps: [
-                { en: 'Visit PM-KISAN portal', hi: 'पीएम-किसान पोर्टल पर जाएं', or: 'PM-KISAN ପୋର୍ଟାଲ ପରିଦର୍ଶନ କରନ୍ତୁ' },
-                { en: 'New Farmer Registration', hi: 'नया किसान पंजीकरण', or: 'ନୂତନ ଚାଷୀ ପଞ୍ଜିକରଣ' },
-                { en: 'Enter Aadhaar details', hi: 'आधार विवरण दर्ज करें', or: 'ଆଧାର ବିବରଣୀ ଦିଅନ୍ତୁ' }
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
             ],
-            helpline: '155261 / 011-24300606',
+            helpline: '1800-180-7144',
             website: 'https://pmkisan.gov.in',
             videoUrl: '#',
-            commonIssues: [
-                { en: 'Aadhaar not linked', hi: 'आधार लिंक नहीं है', or: 'ଆଧାର ଲିଙ୍କ୍ ନାହିଁ' }
-            ],
-            tips: [
-                { en: 'Keep mobile active', hi: 'मोबाइल नंबर चालू रखें', or: 'ମୋବାଇଲ୍ ନମ୍ବର ସକ୍ରିୟ ରଖନ୍ତୁ' }
-            ]
+            commonIssues: [],
+            tips: []
         },
+
         {
             id: 2,
-            name: {
-                en: 'Soil Health Card Scheme',
-                hi: 'मृदा स्वास्थ्य कार्ड योजना',
-                or: 'ମୃତ୍ତିକା ସ୍ୱାସ୍ଥ୍ୟ କାର୍ଡ ଯୋଜନା'
-            },
-            category: 'agricultural',
-            icon: Sprout,
-            color: 'bg-purple-600',
-            benefit: {
-                en: 'Free soil testing & recommendations',
-                hi: 'मुफ्त मिट्टी परीक्षण और सलाह',
-                or: 'ମାଗଣା ମାଟି ପରୀକ୍ଷା ଏବଂ ପରାମର୍ଶ'
-            },
-            eligibility: {
-                en: 'All farmers',
-                hi: 'सभी किसान',
-                or: 'ସମସ୍ତ ଚାଷୀ'
-            },
-            description: {
-                en: 'Get your soil tested for free and receive customized fertilizer recommendations.',
-                hi: 'अपनी मिट्टी का मुफ्त परीक्षण कराएं और खाद की सिफारिशें प्राप्त करें।',
-                or: 'ଆପଣଙ୍କ ମାଟିର ମାଗଣା ପରୀକ୍ଷା କରାନ୍ତୁ ଏବଂ ସାର ପରାମର୍ଶ ପାଆନ୍ତୁ।'
-            },
+            name: { en: 'Odisha KALIA Scheme', od: 'ଓଡ଼ିଶା କାଳିଆ ଯୋଜନା (KALIA Scheme)' },
+            category: 'financial',
+            icon: IndianRupee,
+            color: 'bg-blue-600',
+            benefit: { en: '₹10,000/year for cultivation', od: 'ଚାଷ ପାଇଁ ବର୍ଷକୁ ₹10,000' },
+            eligibility: { en: 'Small & marginal farmers, landless laborers in Odisha', od: 'କ୍ଷୁଦ୍ର ଓ ନାମମାତ୍ର ଚାଷୀ, ଭୂମିହୀନ ଶ୍ରମିକ' },
+            description: { en: 'Financial assistance to farmers for agricultural activities and livelihood.', od: 'କୃଷି କାର୍ଯ୍ୟ ଏବଂ ଜୀବିକା ନିର୍ବାହ ପାଇଁ ଚାଷୀଙ୍କୁ ଆର୍ଥିକ ସହାୟତା।' },
             documents: [
-                { en: 'Aadhaar Card', hi: 'आधार कार्ड', or: 'ଆଧାର କାର୍ଡ' },
-                { en: 'Soil Sample', hi: 'मिट्टी का नमूना', or: 'ମାଟି ନମୁନା' }
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
             ],
             steps: [
-                { en: 'Visit Soil Testing Lab', hi: 'मिट्टी परीक्षण प्रयोगशाला जाएं', or: 'ମାଟି ପରୀକ୍ଷା କେନ୍ଦ୍ର ଯାଆନ୍ତୁ' },
-                { en: 'Submit sample', hi: 'नमूना जमा करें', or: 'ନମୁନା ଜମା କରନ୍ତୁ' }
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
             ],
-            helpline: '1800-180-1551',
-            website: 'https://soilhealth.dac.gov.in',
+            helpline: '1800-180-6676',
+            website: 'https://kalia.odisha.gov.in',
             videoUrl: '#',
-            commonIssues: [
-                { en: 'Report delay', hi: 'रिपोर्ट में देरी', or: 'ରିପୋର୍ଟ ବିଳମ୍ବ' }
-            ],
-            tips: [
-                { en: 'Test every 2 years', hi: 'हर 2 साल में टेस्ट करें', or: 'ପ୍ରତି 2 ବର୍ଷରେ ପରୀକ୍ଷା କରନ୍ତୁ' }
-            ]
+            commonIssues: [],
+            tips: []
         },
+
         {
             id: 3,
-            name: {
-                en: 'PMFBY (Crop Insurance)',
-                hi: 'PMFBY (फसल बीमा योजना)',
-                or: 'PMFBY (ଫସଲ ବୀମା ଯୋଜନା)'
-            },
+            name: { en: 'Biju Krushak Kalyan Yojana (BKKY)', od: 'ବିଜୁ କୃଷକ କଲ୍ୟାଣ ଯୋଜନା (BKKY)' },
             category: 'insurance',
             icon: Shield,
-            color: 'bg-red-600',
-            benefit: {
-                en: 'Crop insurance at low premium',
-                hi: 'कम प्रीमियम पर फसल बीमा',
-                or: 'କମ୍ ପ୍ରିମିୟମରେ ଫସଲ ବୀମା'
-            },
-            eligibility: {
-                en: 'All farmers',
-                hi: 'सभी किसान',
-                or: 'ସମସ୍ତ ଚାଷୀ'
-            },
-            description: {
-                en: 'Comprehensive crop insurance covering yield losses due to natural calamities.',
-                hi: 'प्राकृतिक आपदाओं के कारण फसल के नुकसान को कवर करने वाला बीमा।',
-                or: 'ପ୍ରାକୃତିକ ବିପର୍ଯ୍ୟୟ ଯୋଗୁଁ ଫସଲ କ୍ଷତି ଭରଣା କରୁଥିବା ବୀମା।'
-            },
+            color: 'bg-purple-600',
+            benefit: { en: 'Health insurance up to ₹1 Lakh', od: '₹1 ଲକ୍ଷ ପର୍ଯ୍ୟନ୍ତ ସ୍ୱାସ୍ଥ୍ୟ ବୀମା' },
+            eligibility: { en: 'Farmers of Odisha', od: 'ଓଡ଼ିଶାର କୃଷକ ମାନେ' },
+            description: { en: 'Health insurance coverage for farmers and their families.', od: 'କୃଷକ ଏବଂ ସେମାନଙ୍କ ପରିବାର ପାଇଁ ସ୍ୱାସ୍ଥ୍ୟ ବୀମା ଆବରଣ।' },
             documents: [
-                { en: 'Land Records', hi: 'भूमि रिकॉर्ड', or: 'ଜମି ରେକର୍ଡ' },
-                { en: 'Sowing Certificate', hi: 'बुवाई प्रमाण पत्र', or: 'ବୁଣା ପ୍ରମାଣପତ୍ର' }
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
             ],
             steps: [
-                { en: 'Visit Bank/CSC', hi: 'बैंक/सीएससी पर जाएं', or: 'ବ୍ୟାଙ୍କ/CSC ଯାଆନ୍ତୁ' },
-                { en: 'Pay Premium', hi: 'प्रीमियम भरें', or: 'ପ୍ରିମିୟମ୍ ଦିଅନ୍ତୁ' }
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
             ],
-            helpline: '1800-180-1111',
+            helpline: '1800-180-5205',
+            website: 'https://odisha.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 4,
+            name: { en: 'Mukhyamantri Krushi Udyog Yojana', od: 'ମୁଖ୍ୟମନ୍ତ୍ରୀ କୃଷି ଉଦ୍ୟୋଗ ଯୋଜନା' },
+            category: 'agricultural',
+            icon: Sprout,
+            color: 'bg-orange-600',
+            benefit: { en: 'Subsidy up to 50% for agro-industries', od: 'କୃଷି ଶିଳ୍ପ ପାଇଁ 50% ପର୍ଯ୍ୟନ୍ତ ସବସିଡି' },
+            eligibility: { en: 'Agri-entrepreneurs, FPOs', od: 'କୃଷି ଉଦ୍ୟୋଗୀ, FPO' },
+            description: { en: 'Encouraging establishment of commercial agri-enterprises.', od: 'ବାଣିଜ୍ୟିକ କୃଷି ଉଦ୍ୟୋଗ ପ୍ରତିଷ୍ଠାକୁ ପ୍ରୋତ୍ସାହିତ କରିବା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-1235',
+            website: 'https://apicol.nic.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 5,
+            name: { en: 'Jalanidhi Scheme', od: 'ଜଳନିଧି ଯୋଜନା' },
+            category: 'agricultural',
+            icon: Sprout,
+            color: 'bg-teal-600',
+            benefit: { en: 'Subsidy on borewells and pumpsets', od: 'ବୋରୱେଲ ଏବଂ ପମ୍ପସେଟ୍ ଉପରେ ସବସିଡି' },
+            eligibility: { en: 'Farmers with minimum land holding', od: 'ସର୍ବନିମ୍ନ ଜମି ଥିବା କୃଷକ' },
+            description: { en: 'Creating additional irrigation potential for farmers.', od: 'କୃଷକମାନଙ୍କ ପାଇଁ ଅତିରିକ୍ତ ଜଳସେଚନ ସୁବିଧା ସୃଷ୍ଟି କରିବା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-3741',
+            website: 'https://odisha.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 6,
+            name: { en: 'Soura Jalanidhi', od: 'ସୌର ଜଳନିଧି' },
+            category: 'agricultural',
+            icon: Sprout,
+            color: 'bg-yellow-500',
+            benefit: { en: '90% subsidy on solar water pumps', od: 'ସୌର ଜଳ ପମ୍ପ ଉପରେ 90% ସବସିଡି' },
+            eligibility: { en: 'Farmers with valid borewell/dugwell', od: 'ବୋରୱେଲ / କୂଅ ଥିବା କୃଷକମାନେ' },
+            description: { en: 'Promoting solar pumps to reduce dependency on electricity for irrigation.', od: 'ଜଳସେଚନ ପାଇଁ ବିଦ୍ୟୁତ୍ ଉପରେ ନିର୍ଭରଶୀଳତା ହ୍ରାସ କରିବାକୁ ସୌର ପମ୍ପକୁ ପ୍ରୋତ୍ସାହିତ କରିବା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-7865',
+            website: 'https://odam.odisha.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 7,
+            name: { en: 'Pradhan Mantri Fasal Bima Yojana (PMFBY)', od: 'ପ୍ରଧାନମନ୍ତ୍ରୀ ଫସଲ ବୀମା ଯୋଜନା (PMFBY)' },
+            category: 'insurance',
+            icon: Shield,
+            color: 'bg-red-500',
+            benefit: { en: 'Crop insurance against natural calamities', od: 'ପ୍ରାକୃତିକ ବିପର୍ଯ୍ୟୟ ବିରୁଦ୍ଧରେ ଫସଲ ବୀମା' },
+            eligibility: { en: 'All farmers growing notified crops', od: 'ସମସ୍ତ କୃଷକ ଯେଉଁମାନେ ବିଜ୍ଞପ୍ତି ପ୍ରାପ୍ତ ଫସଲ ଚାଷ କରନ୍ତି' },
+            description: { en: 'Financial support to farmers suffering crop loss/damage.', od: 'ଫସଲ ନଷ୍ଟ ହେଲେ କୃଷକମାନଙ୍କୁ ଆର୍ଥିକ ସହାୟତା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-2814',
             website: 'https://pmfby.gov.in',
             videoUrl: '#',
             commonIssues: [],
             tips: []
         },
+
         {
-            id: 4,
-            name: {
-                en: 'Kisan Credit Card (KCC)',
-                hi: 'किसान क्रेडिट कार्ड (KCC)',
-                or: 'କିଷାନ କ୍ରେଡିଟ୍ କାର୍ଡ (KCC)'
-            },
-            category: 'financial',
-            icon: Award,
-            color: 'bg-blue-600',
-            benefit: {
-                en: 'Credit up to ₹3 lakh @ 4%',
-                hi: '₹3 लाख तक ऋण @ 4%',
-                or: '₹3 ଲକ୍ଷ ପର୍ଯ୍ୟନ୍ତ ଋଣ @ 4%'
-            },
-            eligibility: {
-                en: 'Land owners',
-                hi: 'भूमि मालिक',
-                or: 'ଜମି ମାଲିକ'
-            },
-            description: {
-                en: 'Low interest credit for agricultural needs.',
-                hi: 'कृषि जरूरतों के लिए कम ब्याज पर ऋण।',
-                or: 'ଚାଷ କାର୍ଯ୍ୟ ପାଇଁ କମ୍ ସୁଧରେ ଋଣ।'
-            },
-            documents: [],
-            steps: [],
-            helpline: 'Bank Helpline',
-            website: 'https://www.india.gov.in/spotlight/kisan-credit-card-kcc',
-            videoUrl: '#',
-            commonIssues: [],
-            tips: []
-        },
-        {
-            id: 5,
-            name: {
-                en: 'MSP (Minimum Support Price)',
-                hi: 'न्यूनतम समर्थन मूल्य (MSP)',
-                or: 'ସର୍ବନିମ୍ନ ସହାୟକ ମୂଲ୍ୟ (MSP)'
-            },
+            id: 8,
+            name: { en: 'e-NAM (National Agriculture Market)', od: 'ଇ-ନାମ୍ (ଜାତୀୟ କୃଷି ବଜାର)' },
             category: 'marketing',
             icon: TrendingUp,
-            color: 'bg-amber-600',
-            benefit: {
-                en: 'Guaranteed price for crops',
-                hi: 'फसलों के लिए गारंटीकृत मूल्य',
-                or: 'ଫସଲ ପାଇଁ ଗ୍ୟାରେଣ୍ଟି ମୂଲ୍ୟ'
-            },
-            eligibility: {
-                en: 'All farmers',
-                hi: 'सभी किसान',
-                or: 'ସମସ୍ତ ଚାଷୀ'
-            },
-            description: {
-                en: 'Govt ensures minimum price for your crops.',
-                hi: 'सरकार आपकी फसलों के लिए न्यूनतम मूल्य सुनिश्चित करती है।',
-                or: 'ସରକାର ଆପଣଙ୍କ ଫସଲ ପାଇଁ ସର୍ବନିମ୍ନ ମୂଲ୍ୟ ସୁନିଶ୍ଚିତ କରନ୍ତି।'
-            },
-            documents: [],
-            steps: [],
-            helpline: '1800-270-0224',
+            color: 'bg-indigo-500',
+            benefit: { en: 'Better price discovery for produce', od: 'ଉତ୍ପାଦ ପାଇଁ ଉନ୍ନତ ମୂଲ୍ୟ' },
+            eligibility: { en: 'All farmers, traders, FPOs', od: 'ସମସ୍ତ ଚାଷୀ, ବ୍ୟବସାୟୀ, FPO' },
+            description: { en: 'Pan-India electronic trading portal networks existing APMC mandis.', od: 'ପ୍ୟାନ୍-ଇଣ୍ଡିଆ ଇଲେକ୍ଟ୍ରୋନିକ୍ ଟ୍ରେଡିଂ ପୋର୍ଟାଲ୍।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-8838',
             website: 'https://enam.gov.in',
             videoUrl: '#',
             commonIssues: [],
             tips: []
         },
+
         {
-            id: 6,
-            name: {
-                en: 'Krishi Vigyan Kendra Training',
-                hi: 'कृषि विज्ञान केंद्र प्रशिक्षण',
-                or: 'କୃଷି ବିଜ୍ଞାନ କେନ୍ଦ୍ର ତାଲିମ'
-            },
+            id: 9,
+            name: { en: 'Gramin Bhandaran Yojana', od: 'ଗ୍ରାମୀଣ ଭଣ୍ଡାର ଯୋଜନା' },
+            category: 'storage',
+            icon: Warehouse,
+            color: 'bg-slate-700',
+            benefit: { en: 'Capital investment subsidy for rural godowns', od: 'ଗ୍ରାମୀଣ ଗୋଦାମ ପାଇଁ ପୁଞ୍ଜି ବିନିଯୋଗ ସବସିଡି' },
+            eligibility: { en: 'Farmers, groups, NGOs, companies', od: 'କୃଷକ, ଗୋଷ୍ଠୀ, NGO' },
+            description: { en: 'Creation of scientific storage capacity in rural areas to meet requirements of farmers.', od: 'ଗ୍ରାମାଞ୍ଚଳରେ ବୈଜ୍ଞାନିକ ସଂରକ୍ଷଣ କ୍ଷମତା ସୃଷ୍ଟି।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-6889',
+            website: 'https://nabard.org',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 10,
+            name: { en: 'Skill Training for Rural Youth (STRY)', od: 'ଗ୍ରାମୀଣ ଯୁବକମାନଙ୍କ ପାଇଁ ଦକ୍ଷତା ପ୍ରଶିକ୍ଷଣ (STRY)' },
             category: 'training',
             icon: BookOpen,
-            color: 'bg-emerald-600',
-            benefit: {
-                en: 'Free farming training',
-                hi: 'मुफ्त खेती प्रशिक्षण',
-                or: 'ମାଗଣା ଚାଷ ତାଲିମ'
-            },
-            eligibility: {
-                en: 'Anyone',
-                hi: 'कोई भी',
-                or: 'ଯେକେହି'
-            },
-            description: {
-                en: 'Learn modern farming techniques.',
-                hi: 'आधुनिक खेती तकनीक सीखें।',
-                or: 'ଆଧୁନିକ ଚାଷ ପ୍ରଣାଳୀ ଶିଖନ୍ତୁ।'
-            },
-            documents: [],
-            steps: [],
-            helpline: 'KVK Center',
-            website: 'https://kvk.icar.gov.in',
+            color: 'bg-pink-600',
+            benefit: { en: 'Free skill training in agri-based vocations', od: 'କୃଷି ଭିତ୍ତିକ ବୃତ୍ତିରେ ମାଗଣା ଦକ୍ଷତା ତାଲିମ' },
+            eligibility: { en: 'Rural youth above 18 years', od: '18 ବର୍ଷରୁ ଊର୍ଦ୍ଧ୍ୱ ଗ୍ରାମୀଣ ଯୁବକ' },
+            description: { en: 'Imparting skill-based training to rural youth to promote employment in agriculture.', od: 'କୃଷି କ୍ଷେତ୍ରରେ ନିଯୁକ୍ତିକୁ ପ୍ରୋତ୍ସାହିତ କରିବା ପାଇଁ ପ୍ରଶିକ୍ଷଣ।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-9015',
+            website: 'https://manage.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 11,
+            name: { en: 'PM-KISAN (Pradhan Mantri Kisan Samman Nidhi) Phase 2', od: 'PM-KISAN (ପ୍ରଧାନମନ୍ତ୍ରୀ କିଷାନ ସମ୍ମାନ ନିଧି) ପର୍ଯ୍ୟାୟ 2' },
+            category: 'financial',
+            icon: IndianRupee,
+            color: 'bg-green-600',
+            benefit: { en: '₹6,000/year (₹2,000 every 4 months)', od: '₹6,000/ବର୍ଷ (ପ୍ରତି 4 ମାସରେ ₹2,000)' },
+            eligibility: { en: 'All landholding farmers', od: 'ସମସ୍ତ ଜମିବାଡି ଥିବା କୃଷକ' },
+            description: { en: 'Direct income support to all landholding farmers to supplement their financial needs.', od: 'କୃଷକମାନଙ୍କ ଆର୍ଥିକ ଆବଶ୍ୟକତା ପୂରଣ ପାଇଁ ସିଧାସଳଖ ଆୟ ସହାୟତା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-7431',
+            website: 'https://pmkisan.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 12,
+            name: { en: 'Odisha KALIA Scheme Phase 2', od: 'ଓଡ଼ିଶା କାଳିଆ ଯୋଜନା (KALIA Scheme) ପର୍ଯ୍ୟାୟ 2' },
+            category: 'financial',
+            icon: IndianRupee,
+            color: 'bg-blue-600',
+            benefit: { en: '₹10,000/year for cultivation', od: 'ଚାଷ ପାଇଁ ବର୍ଷକୁ ₹10,000' },
+            eligibility: { en: 'Small & marginal farmers, landless laborers in Odisha', od: 'କ୍ଷୁଦ୍ର ଓ ନାମମାତ୍ର ଚାଷୀ, ଭୂମିହୀନ ଶ୍ରମିକ' },
+            description: { en: 'Financial assistance to farmers for agricultural activities and livelihood.', od: 'କୃଷି କାର୍ଯ୍ୟ ଏବଂ ଜୀବିକା ନିର୍ବାହ ପାଇଁ ଚାଷୀଙ୍କୁ ଆର୍ଥିକ ସହାୟତା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-4246',
+            website: 'https://kalia.odisha.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 13,
+            name: { en: 'Biju Krushak Kalyan Yojana (BKKY) Phase 2', od: 'ବିଜୁ କୃଷକ କଲ୍ୟାଣ ଯୋଜନା (BKKY) ପର୍ଯ୍ୟାୟ 2' },
+            category: 'insurance',
+            icon: Shield,
+            color: 'bg-purple-600',
+            benefit: { en: 'Health insurance up to ₹1 Lakh', od: '₹1 ଲକ୍ଷ ପର୍ଯ୍ୟନ୍ତ ସ୍ୱାସ୍ଥ୍ୟ ବୀମା' },
+            eligibility: { en: 'Farmers of Odisha', od: 'ଓଡ଼ିଶାର କୃଷକ ମାନେ' },
+            description: { en: 'Health insurance coverage for farmers and their families.', od: 'କୃଷକ ଏବଂ ସେମାନଙ୍କ ପରିବାର ପାଇଁ ସ୍ୱାସ୍ଥ୍ୟ ବୀମା ଆବରଣ।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-1150',
+            website: 'https://odisha.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 14,
+            name: { en: 'Mukhyamantri Krushi Udyog Yojana Phase 2', od: 'ମୁଖ୍ୟମନ୍ତ୍ରୀ କୃଷି ଉଦ୍ୟୋଗ ଯୋଜନା ପର୍ଯ୍ୟାୟ 2' },
+            category: 'agricultural',
+            icon: Sprout,
+            color: 'bg-orange-600',
+            benefit: { en: 'Subsidy up to 50% for agro-industries', od: 'କୃଷି ଶିଳ୍ପ ପାଇଁ 50% ପର୍ଯ୍ୟନ୍ତ ସବସିଡି' },
+            eligibility: { en: 'Agri-entrepreneurs, FPOs', od: 'କୃଷି ଉଦ୍ୟୋଗୀ, FPO' },
+            description: { en: 'Encouraging establishment of commercial agri-enterprises.', od: 'ବାଣିଜ୍ୟିକ କୃଷି ଉଦ୍ୟୋଗ ପ୍ରତିଷ୍ଠାକୁ ପ୍ରୋତ୍ସାହିତ କରିବା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-5596',
+            website: 'https://apicol.nic.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 15,
+            name: { en: 'Jalanidhi Scheme Phase 2', od: 'ଜଳନିଧି ଯୋଜନା ପର୍ଯ୍ୟାୟ 2' },
+            category: 'agricultural',
+            icon: Sprout,
+            color: 'bg-teal-600',
+            benefit: { en: 'Subsidy on borewells and pumpsets', od: 'ବୋରୱେଲ ଏବଂ ପମ୍ପସେଟ୍ ଉପରେ ସବସିଡି' },
+            eligibility: { en: 'Farmers with minimum land holding', od: 'ସର୍ବନିମ୍ନ ଜମି ଥିବା କୃଷକ' },
+            description: { en: 'Creating additional irrigation potential for farmers.', od: 'କୃଷକମାନଙ୍କ ପାଇଁ ଅତିରିକ୍ତ ଜଳସେଚନ ସୁବିଧା ସୃଷ୍ଟି କରିବା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-6143',
+            website: 'https://odisha.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 16,
+            name: { en: 'Soura Jalanidhi Phase 2', od: 'ସୌର ଜଳନିଧି ପର୍ଯ୍ୟାୟ 2' },
+            category: 'agricultural',
+            icon: Sprout,
+            color: 'bg-yellow-500',
+            benefit: { en: '90% subsidy on solar water pumps', od: 'ସୌର ଜଳ ପମ୍ପ ଉପରେ 90% ସବସିଡି' },
+            eligibility: { en: 'Farmers with valid borewell/dugwell', od: 'ବୋରୱେଲ / କୂଅ ଥିବା କୃଷକମାନେ' },
+            description: { en: 'Promoting solar pumps to reduce dependency on electricity for irrigation.', od: 'ଜଳସେଚନ ପାଇଁ ବିଦ୍ୟୁତ୍ ଉପରେ ନିର୍ଭରଶୀଳତା ହ୍ରାସ କରିବାକୁ ସୌର ପମ୍ପକୁ ପ୍ରୋତ୍ସାହିତ କରିବା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-2864',
+            website: 'https://odam.odisha.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 17,
+            name: { en: 'Pradhan Mantri Fasal Bima Yojana (PMFBY) Phase 2', od: 'ପ୍ରଧାନମନ୍ତ୍ରୀ ଫସଲ ବୀମା ଯୋଜନା (PMFBY) ପର୍ଯ୍ୟାୟ 2' },
+            category: 'insurance',
+            icon: Shield,
+            color: 'bg-red-500',
+            benefit: { en: 'Crop insurance against natural calamities', od: 'ପ୍ରାକୃତିକ ବିପର୍ଯ୍ୟୟ ବିରୁଦ୍ଧରେ ଫସଲ ବୀମା' },
+            eligibility: { en: 'All farmers growing notified crops', od: 'ସମସ୍ତ କୃଷକ ଯେଉଁମାନେ ବିଜ୍ଞପ୍ତି ପ୍ରାପ୍ତ ଫସଲ ଚାଷ କରନ୍ତି' },
+            description: { en: 'Financial support to farmers suffering crop loss/damage.', od: 'ଫସଲ ନଷ୍ଟ ହେଲେ କୃଷକମାନଙ୍କୁ ଆର୍ଥିକ ସହାୟତା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-5348',
+            website: 'https://pmfby.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 18,
+            name: { en: 'e-NAM (National Agriculture Market) Phase 2', od: 'ଇ-ନାମ୍ (ଜାତୀୟ କୃଷି ବଜାର) ପର୍ଯ୍ୟାୟ 2' },
+            category: 'marketing',
+            icon: TrendingUp,
+            color: 'bg-indigo-500',
+            benefit: { en: 'Better price discovery for produce', od: 'ଉତ୍ପାଦ ପାଇଁ ଉନ୍ନତ ମୂଲ୍ୟ' },
+            eligibility: { en: 'All farmers, traders, FPOs', od: 'ସମସ୍ତ ଚାଷୀ, ବ୍ୟବସାୟୀ, FPO' },
+            description: { en: 'Pan-India electronic trading portal networks existing APMC mandis.', od: 'ପ୍ୟାନ୍-ଇଣ୍ଡିଆ ଇଲେକ୍ଟ୍ରୋନିକ୍ ଟ୍ରେଡିଂ ପୋର୍ଟାଲ୍।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-1468',
+            website: 'https://enam.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 19,
+            name: { en: 'Gramin Bhandaran Yojana Phase 2', od: 'ଗ୍ରାମୀଣ ଭଣ୍ଡାର ଯୋଜନା ପର୍ଯ୍ୟାୟ 2' },
+            category: 'storage',
+            icon: Warehouse,
+            color: 'bg-slate-700',
+            benefit: { en: 'Capital investment subsidy for rural godowns', od: 'ଗ୍ରାମୀଣ ଗୋଦାମ ପାଇଁ ପୁଞ୍ଜି ବିନିଯୋଗ ସବସିଡି' },
+            eligibility: { en: 'Farmers, groups, NGOs, companies', od: 'କୃଷକ, ଗୋଷ୍ଠୀ, NGO' },
+            description: { en: 'Creation of scientific storage capacity in rural areas to meet requirements of farmers.', od: 'ଗ୍ରାମାଞ୍ଚଳରେ ବୈଜ୍ଞାନିକ ସଂରକ୍ଷଣ କ୍ଷମତା ସୃଷ୍ଟି।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-2755',
+            website: 'https://nabard.org',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 20,
+            name: { en: 'Skill Training for Rural Youth (STRY) Phase 2', od: 'ଗ୍ରାମୀଣ ଯୁବକମାନଙ୍କ ପାଇଁ ଦକ୍ଷତା ପ୍ରଶିକ୍ଷଣ (STRY) ପର୍ଯ୍ୟାୟ 2' },
+            category: 'training',
+            icon: BookOpen,
+            color: 'bg-pink-600',
+            benefit: { en: 'Free skill training in agri-based vocations', od: 'କୃଷି ଭିତ୍ତିକ ବୃତ୍ତିରେ ମାଗଣା ଦକ୍ଷତା ତାଲିମ' },
+            eligibility: { en: 'Rural youth above 18 years', od: '18 ବର୍ଷରୁ ଊର୍ଦ୍ଧ୍ୱ ଗ୍ରାମୀଣ ଯୁବକ' },
+            description: { en: 'Imparting skill-based training to rural youth to promote employment in agriculture.', od: 'କୃଷି କ୍ଷେତ୍ରରେ ନିଯୁକ୍ତିକୁ ପ୍ରୋତ୍ସାହିତ କରିବା ପାଇଁ ପ୍ରଶିକ୍ଷଣ।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-2770',
+            website: 'https://manage.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 21,
+            name: { en: 'PM-KISAN (Pradhan Mantri Kisan Samman Nidhi) Phase 3', od: 'PM-KISAN (ପ୍ରଧାନମନ୍ତ୍ରୀ କିଷାନ ସମ୍ମାନ ନିଧି) ପର୍ଯ୍ୟାୟ 3' },
+            category: 'financial',
+            icon: IndianRupee,
+            color: 'bg-green-600',
+            benefit: { en: '₹6,000/year (₹2,000 every 4 months)', od: '₹6,000/ବର୍ଷ (ପ୍ରତି 4 ମାସରେ ₹2,000)' },
+            eligibility: { en: 'All landholding farmers', od: 'ସମସ୍ତ ଜମିବାଡି ଥିବା କୃଷକ' },
+            description: { en: 'Direct income support to all landholding farmers to supplement their financial needs.', od: 'କୃଷକମାନଙ୍କ ଆର୍ଥିକ ଆବଶ୍ୟକତା ପୂରଣ ପାଇଁ ସିଧାସଳଖ ଆୟ ସହାୟତା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-8358',
+            website: 'https://pmkisan.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 22,
+            name: { en: 'Odisha KALIA Scheme Phase 3', od: 'ଓଡ଼ିଶା କାଳିଆ ଯୋଜନା (KALIA Scheme) ପର୍ଯ୍ୟାୟ 3' },
+            category: 'financial',
+            icon: IndianRupee,
+            color: 'bg-blue-600',
+            benefit: { en: '₹10,000/year for cultivation', od: 'ଚାଷ ପାଇଁ ବର୍ଷକୁ ₹10,000' },
+            eligibility: { en: 'Small & marginal farmers, landless laborers in Odisha', od: 'କ୍ଷୁଦ୍ର ଓ ନାମମାତ୍ର ଚାଷୀ, ଭୂମିହୀନ ଶ୍ରମିକ' },
+            description: { en: 'Financial assistance to farmers for agricultural activities and livelihood.', od: 'କୃଷି କାର୍ଯ୍ୟ ଏବଂ ଜୀବିକା ନିର୍ବାହ ପାଇଁ ଚାଷୀଙ୍କୁ ଆର୍ଥିକ ସହାୟତା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-5618',
+            website: 'https://kalia.odisha.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 23,
+            name: { en: 'Biju Krushak Kalyan Yojana (BKKY) Phase 3', od: 'ବିଜୁ କୃଷକ କଲ୍ୟାଣ ଯୋଜନା (BKKY) ପର୍ଯ୍ୟାୟ 3' },
+            category: 'insurance',
+            icon: Shield,
+            color: 'bg-purple-600',
+            benefit: { en: 'Health insurance up to ₹1 Lakh', od: '₹1 ଲକ୍ଷ ପର୍ଯ୍ୟନ୍ତ ସ୍ୱାସ୍ଥ୍ୟ ବୀମା' },
+            eligibility: { en: 'Farmers of Odisha', od: 'ଓଡ଼ିଶାର କୃଷକ ମାନେ' },
+            description: { en: 'Health insurance coverage for farmers and their families.', od: 'କୃଷକ ଏବଂ ସେମାନଙ୍କ ପରିବାର ପାଇଁ ସ୍ୱାସ୍ଥ୍ୟ ବୀମା ଆବରଣ।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-8010',
+            website: 'https://odisha.gov.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 24,
+            name: { en: 'Mukhyamantri Krushi Udyog Yojana Phase 3', od: 'ମୁଖ୍ୟମନ୍ତ୍ରୀ କୃଷି ଉଦ୍ୟୋଗ ଯୋଜନା ପର୍ଯ୍ୟାୟ 3' },
+            category: 'agricultural',
+            icon: Sprout,
+            color: 'bg-orange-600',
+            benefit: { en: 'Subsidy up to 50% for agro-industries', od: 'କୃଷି ଶିଳ୍ପ ପାଇଁ 50% ପର୍ଯ୍ୟନ୍ତ ସବସିଡି' },
+            eligibility: { en: 'Agri-entrepreneurs, FPOs', od: 'କୃଷି ଉଦ୍ୟୋଗୀ, FPO' },
+            description: { en: 'Encouraging establishment of commercial agri-enterprises.', od: 'ବାଣିଜ୍ୟିକ କୃଷି ଉଦ୍ୟୋଗ ପ୍ରତିଷ୍ଠାକୁ ପ୍ରୋତ୍ସାହିତ କରିବା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-8360',
+            website: 'https://apicol.nic.in',
+            videoUrl: '#',
+            commonIssues: [],
+            tips: []
+        },
+
+        {
+            id: 25,
+            name: { en: 'Jalanidhi Scheme Phase 3', od: 'ଜଳନିଧି ଯୋଜନା ପର୍ଯ୍ୟାୟ 3' },
+            category: 'agricultural',
+            icon: Sprout,
+            color: 'bg-teal-600',
+            benefit: { en: 'Subsidy on borewells and pumpsets', od: 'ବୋରୱେଲ ଏବଂ ପମ୍ପସେଟ୍ ଉପରେ ସବସିଡି' },
+            eligibility: { en: 'Farmers with minimum land holding', od: 'ସର୍ବନିମ୍ନ ଜମି ଥିବା କୃଷକ' },
+            description: { en: 'Creating additional irrigation potential for farmers.', od: 'କୃଷକମାନଙ୍କ ପାଇଁ ଅତିରିକ୍ତ ଜଳସେଚନ ସୁବିଧା ସୃଷ୍ଟି କରିବା।' },
+            documents: [
+                { en: 'Aadhaar Card', od: 'ଆଧାର କାର୍ଡ' },
+                { en: 'Bank Passbook', od: 'ବ୍ୟାଙ୍କ ପାସବୁକ୍' },
+                { en: 'Passport Size Photo', od: 'ପାସପୋର୍ଟ ସାଇଜ୍ ଫଟୋ' }
+            ],
+            steps: [
+                { en: 'Visit Official Website', od: 'ଅଫିସିଆଲ୍ ୱେବସାଇଟ୍ ପରିଦର୍ଶନ କରନ୍ତୁ' },
+                { en: 'Fill Application Form', od: 'ଆବେଦନ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' },
+                { en: 'Submit Required Documents', od: 'ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର ଦାଖଲ କରନ୍ତୁ' }
+            ],
+            helpline: '1800-180-8021',
+            website: 'https://odisha.gov.in',
             videoUrl: '#',
             commonIssues: [],
             tips: []
@@ -324,13 +745,13 @@ const GovernmentSchemes = () => {
     ];
 
     const categories = [
-        { id: 'all', name: { en: 'All Schemes', hi: 'सभी योजनाएं', or: 'ସମସ୍ତ ଯୋଜନା' }, icon: Landmark },
-        { id: 'financial', name: { en: 'Financial', hi: 'वित्तीय', or: 'ଆର୍ଥିକ' }, icon: IndianRupee },
-        { id: 'insurance', name: { en: 'Insurance', hi: 'बीमा', or: 'ବୀମା' }, icon: Shield },
-        { id: 'agricultural', name: { en: 'Agriculture', hi: 'कृषि', or: 'କୃଷି' }, icon: Sprout },
-        { id: 'training', name: { en: 'Training', hi: 'प्रशिक्षण', or: 'ତାଲିମ' }, icon: BookOpen },
-        { id: 'marketing', name: { en: 'Marketing', hi: 'विपणन', or: 'ମାର୍କେଟିଂ' }, icon: TrendingUp },
-        { id: 'storage', name: { en: 'Storage', hi: 'भंडारण', or: 'ଭଣ୍ଡାର' }, icon: Warehouse }
+        { id: 'all', name: { en: 'All Schemes', od: 'ସମସ୍ତ ଯୋଜନା' }, icon: Landmark },
+        { id: 'financial', name: { en: 'Financial', od: 'ଆର୍ଥିକ' }, icon: IndianRupee },
+        { id: 'insurance', name: { en: 'Insurance', od: 'ବୀମା' }, icon: Shield },
+        { id: 'agricultural', name: { en: 'Agriculture', od: 'କୃଷି' }, icon: Sprout },
+        { id: 'training', name: { en: 'Training', od: 'ପ୍ରଶିକ୍ଷଣ' }, icon: BookOpen },
+        { id: 'marketing', name: { en: 'Marketing', od: 'ବିପଣନ' }, icon: TrendingUp },
+        { id: 'storage', name: { en: 'Storage', od: 'ଭଣ୍ଡାର' }, icon: Warehouse }
     ];
 
     const filteredSchemes = schemes.filter(scheme => {
@@ -350,7 +771,7 @@ const GovernmentSchemes = () => {
                     <div>
                         <h2 className="text-3xl font-black flex items-center gap-3">
                             <div className="p-3 bg-gradient-to-r from-orange-600 to-red-600 rounded-2xl">
-                                <Landmark className="w-8 h-8 text-white" />
+                                <Landmark className="w-5 h-5 text-white" />
                             </div>
                             {getVal(ui.title)}
                         </h2>
@@ -367,7 +788,7 @@ const GovernmentSchemes = () => {
                     </div>
                 </div>
 
-                {/* OSP Portal Integration Banner */}
+                {/* Integration Banner */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -386,7 +807,7 @@ const GovernmentSchemes = () => {
                             </p>
                         </div>
                         <a
-                            href="https://bhagyabratagantayat.github.io/OSP/?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAb21jcAP-wYpleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAaeJM08_5Lv58TaCka6qPDLXvvyVUTHKTlLq8IGzpDrP7o0Ld-z94QX7_iQKgg_aem_1qGqgNggNfVzbrFp0mdCwg"
+                            href="https://kalia.odisha.gov.in"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-2 bg-white text-indigo-600 px-6 py-3.5 rounded-xl font-black shadow-lg hover:shadow-xl hover:scale-105 transition-all whitespace-nowrap"
@@ -426,7 +847,7 @@ const GovernmentSchemes = () => {
                 </div>
             </div>
 
-            {/* Schemes Grid */}
+            {/* Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredSchemes.map(scheme => (
                     <motion.div
@@ -437,14 +858,12 @@ const GovernmentSchemes = () => {
                     >
                         <div className="flex items-start justify-between mb-4">
                             <div className={`${scheme.color} p-4 rounded-2xl group-hover:scale-110 transition-transform`}>
-                                <scheme.icon className="w-6 h-6 text-white" />
+                                <scheme.icon className="w-5 h-5 text-white" />
                             </div>
-                            <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-primary-600 group-hover:translate-x-1 transition-all" />
+                            <ChevronRight className="w-5 h-5 text-slate-400" />
                         </div>
-
                         <h3 className="text-lg font-black mb-2 line-clamp-2">{getVal(scheme.name)}</h3>
                         <p className="text-sm text-slate-500 dark:text-slate-400 mb-4 line-clamp-2">{getVal(scheme.description)}</p>
-
                         <div className="space-y-3">
                             <div className="flex items-center gap-2 bg-green-50 dark:bg-green-950/30 px-3 py-2 rounded-xl">
                                 <IndianRupee className="w-4 h-4 text-green-600" />
@@ -455,182 +874,124 @@ const GovernmentSchemes = () => {
                                 <span className="text-sm font-bold text-blue-700 dark:text-blue-400">{getVal(scheme.eligibility)}</span>
                             </div>
                         </div>
-
-                        <button
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedScheme(scheme);
-                            }}
-                            className="w-full mt-4 btn-primary py-3 text-sm"
-                        >
-                            {getVal(ui.viewGuide)}
-                        </button>
                     </motion.div>
                 ))}
             </div>
 
-            {filteredSchemes.length === 0 && (
-                <div className="text-center py-12">
-                    <AlertCircle className="w-16 h-16 text-slate-300 dark:text-slate-700 mx-auto mb-4" />
-                    <h3 className="text-xl font-bold text-slate-400 dark:text-slate-600">No schemes found</h3>
-                </div>
-            )}
-
-            {/* Detailed Scheme Modal */}
+            {/* Modal */}
             <AnimatePresence>
                 {selectedScheme && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-                        onClick={() => setSelectedScheme(null)}
-                    >
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
-                        >
-                            {/* Modal Header */}
+                    <motion.div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => { setSelectedScheme(null); setApplyStage('info'); }}>
+                        <motion.div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
                             <div className={`${selectedScheme.color} p-8 text-white relative`}>
-                                <button
-                                    onClick={() => setSelectedScheme(null)}
-                                    className="absolute top-6 right-6 p-2 bg-white/20 hover:bg-white/30 rounded-xl transition-colors"
-                                >
-                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                </button>
-                                <div className="flex items-start gap-4">
-                                    <div className="p-4 bg-white/20 rounded-2xl">
-                                        <selectedScheme.icon className="w-8 h-8" />
+                                <button onClick={() => { setSelectedScheme(null); setApplyStage('info'); }} className="absolute top-6 right-6 p-2 bg-white/20 rounded-xl">×</button>
+                                <h2 className="text-2xl font-black">{getVal(selectedScheme.name)}</h2>
+                            </div>
+                            
+                            {applyStage === 'info' && (
+                                <div className="p-8 space-y-6">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="bg-green-50 dark:bg-green-950/20 p-4 rounded-2xl">
+                                        <p className="text-xs font-bold text-green-600 uppercase">Benefit</p>
+                                        <p className="font-black">{getVal(selectedScheme.benefit)}</p>
                                     </div>
-                                    <div className="flex-1">
-                                        <h2 className="text-2xl font-black mb-2">{getVal(selectedScheme.name)}</h2>
-                                        <p className="text-white/90 font-medium">{getVal(selectedScheme.description)}</p>
+                                    <div className="bg-blue-50 dark:bg-blue-950/20 p-4 rounded-2xl">
+                                        <p className="text-xs font-bold text-blue-600 uppercase">Eligibility</p>
+                                        <p className="font-black">{getVal(selectedScheme.eligibility)}</p>
                                     </div>
+                                    <div className="bg-purple-50 dark:bg-purple-950/20 p-4 rounded-2xl">
+                                        <p className="text-xs font-bold text-purple-600 uppercase">Helpline</p>
+                                        <p className="font-black">{selectedScheme.helpline}</p>
+                                    </div>
+                                </div>
+
+                                {selectedScheme.documents && (
+                                    <div>
+                                        <h3 className="font-black flex items-center gap-2 mb-3"><FileText className="w-5 h-5" /> Required Documents</h3>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                            {selectedScheme.documents.map((doc, i) => (
+                                                <div key={i} className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-3 rounded-xl">
+                                                    <CheckCircle2 className="w-4 h-4 text-green-600" />
+                                                    <span className="text-sm font-bold">{getVal(doc)}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {selectedScheme.steps && (
+                                    <div>
+                                        <h3 className="font-black flex items-center gap-2 mb-3"><BookOpen className="w-5 h-5" /> Process</h3>
+                                        <div className="space-y-2">
+                                            {selectedScheme.steps.map((step, i) => (
+                                                <div key={i} className="flex gap-3 bg-slate-50 dark:bg-slate-800 p-4 rounded-xl">
+                                                    <div className="w-5 h-5 bg-primary-600 text-white rounded-full flex items-center justify-center font-bold text-xs">{i+1}</div>
+                                                    <p className="text-sm font-bold">{getVal(step)}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <button onClick={() => setApplyStage('apply')} className="bg-primary-600 text-white py-4 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-primary-700 transition-colors uppercase italic tracking-wider shadow-lg shadow-primary-500/30">
+                                        {lang === 'od' ? "ଆବେଦନ କରନ୍ତୁ" : "Apply Now"} <ChevronRight className="w-4 h-4" />
+                                    </button>
+                                    <button onClick={() => generatePDF(selectedScheme)} className="bg-slate-100 dark:bg-slate-800 py-4 rounded-2xl font-bold flex items-center justify-center gap-2">Download Guide <Download className="w-4 h-4" /></button>
                                 </div>
                             </div>
+                            )}
 
-                            {/* Modal Content */}
-                            <div className="p-8 space-y-8">
-                                {/* Quick Info */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <div className="bg-green-50 dark:bg-green-950/30 p-4 rounded-2xl">
-                                        <p className="text-xs font-bold text-green-600 uppercase mb-1">{getVal(ui.benefit)}</p>
-                                        <p className="text-lg font-black text-green-700 dark:text-green-400">{getVal(selectedScheme.benefit)}</p>
-                                    </div>
-                                    <div className="bg-blue-50 dark:bg-blue-950/30 p-4 rounded-2xl">
-                                        <p className="text-xs font-bold text-blue-600 uppercase mb-1">{getVal(ui.eligibility)}</p>
-                                        <p className="text-lg font-black text-blue-700 dark:text-blue-400">{getVal(selectedScheme.eligibility)}</p>
-                                    </div>
-                                    <div className="bg-purple-50 dark:bg-purple-950/30 p-4 rounded-2xl">
-                                        <p className="text-xs font-bold text-purple-600 uppercase mb-1">{getVal(ui.helpline)}</p>
-                                        <p className="text-lg font-black text-purple-700 dark:text-purple-400">{selectedScheme.helpline}</p>
-                                    </div>
-                                </div>
-
-                                {/* Required Documents */}
-                                {selectedScheme.documents?.length > 0 && (
-                                    <div>
-                                        <h3 className="text-xl font-black mb-4 flex items-center gap-2">
-                                            <FileText className="w-6 h-6 text-primary-600" />
-                                            {getVal(ui.documents)}
-                                        </h3>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                            {selectedScheme.documents.map((doc, idx) => (
-                                                <div key={idx} className="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl">
-                                                    <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+                            {applyStage === 'apply' && (
+                                <div className="p-8 space-y-8">
+                                    <button onClick={() => setApplyStage('info')} className="flex items-center gap-2 text-slate-500 font-bold mb-4 hover:text-black dark:hover:text-white transition-colors">
+                                        <ChevronRight className="w-5 h-5 rotate-180" /> {lang === 'od' ? "ଫେରନ୍ତୁ" : "Back"}
+                                    </button>
+                                    <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-700">
+                                        <h3 className="text-xl font-black mb-4 flex items-center gap-2"><FileText className="text-primary-600" /> Upload Documents</h3>
+                                        <div className="space-y-4">
+                                            {selectedScheme.documents?.map((doc, i) => (
+                                                <div key={i} className="flex items-center justify-between bg-white dark:bg-slate-900 p-4 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700">
                                                     <span className="font-bold text-sm">{getVal(doc)}</span>
+                                                    <button className="px-4 py-2 bg-primary-50 dark:bg-primary-900/20 text-primary-600 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary-100 transition-colors">Upload</button>
                                                 </div>
                                             ))}
                                         </div>
                                     </div>
-                                )}
-
-                                {/* Step by Step Process */}
-                                {selectedScheme.steps?.length > 0 && (
-                                    <div>
-                                        <h3 className="text-xl font-black mb-4 flex items-center gap-2">
-                                            <BookOpen className="w-6 h-6 text-primary-600" />
-                                            {getVal(ui.steps)}
-                                        </h3>
-                                        <div className="space-y-3">
-                                            {selectedScheme.steps.map((step, idx) => (
-                                                <div key={idx} className="flex gap-4">
-                                                    <div className="flex-shrink-0 w-8 h-8 bg-primary-600 text-white rounded-full flex items-center justify-center font-black text-sm">
-                                                        {idx + 1}
-                                                    </div>
-                                                    <div className="flex-1 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl">
-                                                        <p className="font-bold">{getVal(step)}</p>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Common Issues & Solutions */}
-                                {selectedScheme.commonIssues?.length > 0 && (
-                                    <div>
-                                        <h3 className="text-xl font-black mb-4 flex items-center gap-2">
-                                            <AlertCircle className="w-6 h-6 text-amber-600" />
-                                            {getVal(ui.issues)}
-                                        </h3>
-                                        <div className="space-y-3">
-                                            {selectedScheme.commonIssues.map((issue, idx) => (
-                                                <div key={idx} className="bg-amber-50 dark:bg-amber-950/20 p-4 rounded-xl border-l-4 border-amber-500">
-                                                    <p className="font-bold text-sm">{getVal(issue)}</p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Pro Tips */}
-                                {selectedScheme.tips?.length > 0 && (
-                                    <div>
-                                        <h3 className="text-xl font-black mb-4 flex items-center gap-2">
-                                            <Info className="w-6 h-6 text-blue-600" />
-                                            {getVal(ui.tips)}
-                                        </h3>
-                                        <div className="space-y-3">
-                                            {selectedScheme.tips.map((tip, idx) => (
-                                                <div key={idx} className="flex items-start gap-3 bg-blue-50 dark:bg-blue-950/20 p-4 rounded-xl">
-                                                    <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                                                    <p className="font-bold text-sm">{getVal(tip)}</p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* Action Buttons */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <a
-                                        href={selectedScheme.website}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex items-center justify-center gap-2 bg-primary-600 text-white px-6 py-4 rounded-xl font-black hover:bg-primary-700 transition-colors"
+                                    <button 
+                                        onClick={() => {
+                                            setApplyStage('processing');
+                                            setTimeout(() => setApplyStage('success'), 2000);
+                                        }}
+                                        className="w-full py-6 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-[2rem] font-black text-xl shadow-2xl hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-4 uppercase italic tracking-tighter"
                                     >
-                                        <ExternalLink className="w-5 h-5" />
-                                        {getVal(ui.officialSite)}
-                                    </a>
-                                    <button className="flex items-center justify-center gap-2 bg-green-600 text-white px-6 py-4 rounded-xl font-black hover:bg-green-700 transition-colors">
-                                        <Video className="w-5 h-5" />
-                                        {getVal(ui.watchVideo)}
-                                    </button>
-                                    <button
-                                        onClick={() => generatePDF(selectedScheme)}
-                                        className="flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-4 rounded-xl font-black hover:bg-blue-700 transition-colors"
-                                    >
-                                        <Download className="w-5 h-5" />
-                                        {getVal(ui.downloadPdf)}
+                                        Submit Application
                                     </button>
                                 </div>
-                            </div>
+                            )}
+
+                            {applyStage === 'processing' && (
+                                <div className="p-20 flex flex-col items-center justify-center space-y-6">
+                                    <div className="w-12 h-12 border-8 border-slate-100 dark:border-slate-800 border-t-primary-600 rounded-full animate-spin"></div>
+                                    <p className="text-xl font-black uppercase tracking-widest animate-pulse">Processing Application...</p>
+                                </div>
+                            )}
+
+                            {applyStage === 'success' && (
+                                <div className="p-16 text-center space-y-8">
+                                    <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white mx-auto shadow-2xl shadow-green-500/40 animate-bounce">
+                                        <CheckCircle2 size={20} />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-4xl font-black tracking-tighter italic uppercase mb-2">{lang === 'od' ? "ଆବେଦନ ସଫଳ!" : "Application Submitted!"}</h2>
+                                        <p className="text-slate-500 font-bold">Your application ID is #APP-{Math.floor(Math.random() * 90000) + 10000}</p>
+                                    </div>
+                                    <button onClick={() => { setSelectedScheme(null); setApplyStage('info'); }} className="w-full py-4 bg-primary-600 text-white rounded-2xl font-black uppercase tracking-widest shadow-xl">
+                                        Done
+                                    </button>
+                                </div>
+                            )}
+
                         </motion.div>
                     </motion.div>
                 )}

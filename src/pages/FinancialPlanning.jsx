@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     IndianRupee, TrendingUp, TrendingDown, PiggyBank,
     Calculator, Sprout, Tractor, Wallet, ArrowRight,
     CheckCircle2, AlertTriangle, Plus, X, BarChart3,
     Leaf, Coins, Milestone, Users, Calendar, Filter,
-    ChevronDown, Trash2, PieChart, Download, CloudRain, Zap, FileText, Navigation, Settings, Wrench, Warehouse, History, Clock
+    ChevronDown, Trash2, PieChart, Download, CloudRain, 
+    Zap, FileText, Navigation, Settings, Wrench, Warehouse, 
+    History, Clock, Target, ShieldCheck, Info, Camera, Scan, Globe, Newspaper
 } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import { toast } from 'react-toastify';
@@ -19,7 +21,9 @@ import {
     Title,
     Tooltip,
     Legend,
-    ArcElement
+    ArcElement,
+    PointElement,
+    LineElement
 } from 'chart.js';
 
 ChartJS.register(
@@ -29,367 +33,347 @@ ChartJS.register(
     Title,
     Tooltip,
     Legend,
-    ArcElement
+    ArcElement,
+    PointElement,
+    LineElement
 );
 
 const FinancialPlanning = () => {
-    const { lang } = useLanguage(); // en, hi, or
-    const [activeTab, setActiveTab] = useState('overview'); // overview, ledger, analysis, advisory
+    const { lang, t } = useLanguage(); 
+    const [activeTab, setActiveTab] = useState('overview'); 
     const [showAddModal, setShowAddModal] = useState(false);
+    const [showSchemeModal, setShowSchemeModal] = useState(false);
+    const [isScanning, setIsScanning] = useState(false);
     const [farmerType, setFarmerType] = useState('small');
+    const [filterType, setFilterType] = useState('all'); // all, income, expense
+    const [selectedGoal, setSelectedGoal] = useState(null);
 
-    // 1. Translations
-    const t_ui = {
-        title: { en: 'My Wallet', hi: 'मेरा वॉलेट', or: 'ମୋ ୱାଲେଟ୍' },
-        balance: { en: 'Available Balance', hi: 'उपलब्ध राशि', or: 'ଉପଲବ୍ଧ ରାଶି' },
-        income: { en: 'Income', hi: 'आमदनी', or: 'ଆୟ' },
-        expense: { en: 'Expense', hi: 'खर्च', or: 'ଖର୍ଚ୍ଚ' },
-        overview: { en: 'Overview', hi: 'ओवरव्यू', or: 'ସାରାଂଶ' },
-        ledger: { en: 'Ledger', hi: 'खाता बही', or: 'ହିସାବ ଖାତା' },
-        analysis: { en: 'Analysis', hi: 'विश्लेषण', or: 'ବିଶ୍ଳେଷଣ' },
-        advisory: { en: 'Smart Plan', hi: 'स्मार्ट योजना', or: 'ସ୍ମାର୍ଟ ଯୋଜନା' },
-        recent: { en: 'Recent Transactions', hi: 'हाल के लेनदेन', or: 'ସାମ୍ପ୍ରତିକ କାରବାର' },
-        addBtn: { en: 'Add Transaction', hi: 'लेनदेन जोड़ें', or: 'ନୂଆ କାରବାର ଯୋଡ଼ନ୍ତୁ' },
-        save: { en: 'Save Record', hi: 'सेव करें', or: 'ସେଭ୍ କରନ୍ତୁ' },
-        category: { en: 'Category', hi: 'श्रेणी', or: 'ବିଭାଗ' },
-        date: { en: 'Date', hi: 'तारीख', or: 'ତାରିଖ' },
-        amount: { en: 'Amount', hi: 'राशि', or: 'ରାଶି' },
-        delete: { en: 'Delete', hi: 'हटाएं', or: 'ଡିଲିଟ୍' }
+    // 1. Multi-Language UI Text
+    const t_f = {
+        title: { en: 'Farm Ledger', od: 'ଚାଷ ଖାତା' },
+        balance: { en: 'Farm Balance', od: 'ଚାଷ ବାଲାନ୍ସ' },
+        income: { en: 'Income', od: 'ଆୟ' },
+        expense: { en: 'Expense', od: 'ଖର୍ଚ୍ଚ' },
+        overview: { en: 'Snapshot', od: 'ସଂକ୍ଷିପ୍ତ ସୂଚନା' },
+        ledger: { en: 'Ledger', od: 'ଖାତାବହି' },
+        analysis: { en: 'Analytics', od: 'ବିଶ୍ଳେଷଣ' },
+        advisory: { en: 'Smart Plan', od: 'ସ୍ମାର୍ଟ ଯୋଜନା' },
+        goals: { en: 'Goals', od: 'ଲକ୍ଷ୍ୟ' },
+        addBtn: { en: 'Add Entry', od: 'ନୂଆ ଏଣ୍ଟ୍ରି' },
+        save: { en: 'Save Record', od: 'ସେଭ୍ କରନ୍ତୁ' },
+        category: { en: 'Category', od: 'ଶ୍ରେଣୀ' },
+        amount: { en: 'Amount', od: 'ପରିମାଣ' },
+        date: { en: 'Date', od: 'ତାରିଖ' },
+        delete: { en: 'Delete', od: 'ଡିଲିଟ୍' },
+        download: { en: 'Download PDF', od: 'PDF ଡାଉନଲୋଡ୍' },
+        applyNow: { en: 'Apply Now', od: 'ବର୍ତ୍ତମାନ ଆବେଦନ କରନ୍ତୁ' },
+        viewDetails: { en: 'View Details', od: 'ବିବରଣୀ ଦେଖନ୍ତୁ' },
+        addGoal: { en: 'Add Goal', od: 'ଲକ୍ଷ୍ୟ ଯୋଡନ୍ତୁ' },
+        verified: { en: 'Verified', od: 'ଯାଞ୍ଚ ହୋଇଛି' },
+        assetFlow: { en: 'Asset & Debt Flow', od: 'ସମ୍ପତ୍ତି ଓ ଋଣ ପ୍ରବାହ' },
+        insights: { en: 'Smart Insights', od: 'ସ୍ମାର୍ଟ ସୂଚନା' },
+        recommendation: { en: 'Recommendation', od: 'ସୁପାରିଶ' },
+        activatePlan: { en: 'Activate Plan', od: 'ଯୋଜନା ସକ୍ରିୟ କରନ୍ତୁ' }
     };
-    const getVal = (obj) => obj[lang] || obj['en'];
 
-    // 2. Data State
-    const [transactions, setTransactions] = useState([
-        { id: 1, type: 'income', category: 'sell', amount: 45000, date: '2025-06-15', note: 'Paddy Sale Mandi' },
-        { id: 2, type: 'expense', category: 'fertilizer', amount: 12500, date: '2025-06-20', note: 'Urea for 5 acres' },
-        { id: 3, type: 'expense', category: 'labor', amount: 8000, date: '2025-06-25', note: 'Transplanting Labor' },
-        { id: 4, type: 'expense', category: 'machine', amount: 4500, date: '2025-06-28', note: 'Tractor Rent' },
-        { id: 5, type: 'income', category: 'govt', amount: 2000, date: '2025-07-01', note: 'PM-KISAN Installment' },
+    const getT = (key) => t_f[key][lang] || t_f[key]['en'];
+
+    // 2. State & Data
+    const [transactions, setTransactions] = useState(() => {
+        const saved = localStorage.getItem('gramai_farm_transactions');
+        return saved ? JSON.parse(saved) : [
+            { id: 1, type: 'income', category: 'sell', amount: 85000, date: '2025-06-15', note: 'Paddy Sale Mandi (Bhubaneswar)' },
+            { id: 2, type: 'expense', category: 'fertilizer', amount: 14500, date: '2025-06-20', note: 'NPK and Urea (Cuttack Store)' },
+            { id: 3, type: 'expense', category: 'labor', amount: 12000, date: '2025-06-25', note: 'Transplanting Labor (10 workers)' },
+            { id: 4, type: 'expense', category: 'machine', amount: 6500, date: '2025-06-28', note: 'Tractor Rent for Plowing' },
+            { id: 5, type: 'income', category: 'govt', amount: 2000, date: '2025-07-01', note: 'PM-KISAN Installment' },
+            { id: 6, type: 'income', category: 'govt', amount: 5000, date: '2025-07-05', note: 'KALIA Scheme Benefit' },
+            { id: 7, type: 'expense', category: 'seeds', amount: 3200, date: '2025-07-10', note: 'Paddy Seeds (CR 1014)' },
+            { id: 8, type: 'expense', category: 'pesticides', amount: 4800, date: '2025-07-15', note: 'Pesticides for Stem Borer' },
+            { id: 9, type: 'income', category: 'sell', amount: 12000, date: '2025-07-20', note: 'Vegetable Sale (Local Haat)' },
+            { id: 10, type: 'expense', category: 'transport', amount: 1500, date: '2025-07-22', note: 'Auto Rickshaw Rent for Market' },
+            { id: 11, type: 'expense', category: 'labor', amount: 5000, date: '2025-08-01', note: 'Weeding Operation' },
+            { id: 12, type: 'income', category: 'govt', amount: 3000, date: '2025-08-10', note: 'Odisha Seed Subsidy' },
+            { id: 13, type: 'expense', category: 'machine', amount: 2500, date: '2025-08-15', note: 'Power Tiller Service' },
+            { id: 14, type: 'expense', category: 'other', amount: 800, date: '2025-08-20', note: 'Snacks for Labor' },
+            { id: 15, type: 'income', category: 'sell', amount: 45000, date: '2025-09-01', note: 'Green Gram Sale' },
+            { id: 16, type: 'expense', category: 'fertilizer', amount: 7000, date: '2025-09-05', note: 'Organic Manure Purchase' },
+            { id: 17, type: 'expense', category: 'labor', amount: 9000, date: '2025-09-10', note: 'Harvesting Labor' },
+            { id: 18, type: 'income', category: 'govt', amount: 10000, date: '2025-09-15', note: 'Balaram Scheme Loan Disbursal' },
+            { id: 19, type: 'expense', category: 'loan_interest', amount: 1200, date: '2025-10-01', note: 'KCC Loan Interest' },
+            { id: 20, type: 'income', category: 'sell', amount: 62000, date: '2025-10-15', note: 'Main Paddy Harvest Sale' },
+            { id: 21, type: 'expense', category: 'storage', amount: 3000, date: '2025-10-20', note: 'Cold Storage Rent' },
+            { id: 22, type: 'expense', category: 'machine', amount: 15000, date: '2025-11-01', note: 'Down Payment for Pump Set' },
+            { id: 23, type: 'income', category: 'govt', amount: 2000, date: '2025-11-05', note: 'PM-KISAN Next Installment' },
+            { id: 24, type: 'expense', category: 'seeds', amount: 4500, date: '2025-11-15', note: 'Mustard Seeds for Winter' },
+            { id: 25, type: 'expense', category: 'fertilizer', amount: 6000, date: '2025-11-20', note: 'DAP Purchase' },
+            { id: 26, type: 'income', category: 'sell', amount: 8000, date: '2025-12-01', note: 'Dairy Income' },
+            { id: 27, type: 'expense', category: 'other', amount: 2000, date: '2025-12-10', note: 'Farm Fence Repair' },
+            { id: 28, type: 'expense', category: 'labor', amount: 4000, date: '2025-12-15', note: 'Irrigation Labor' },
+            { id: 29, type: 'income', category: 'sell', amount: 15000, date: '2025-12-25', note: 'Potato Sale' },
+            { id: 30, type: 'expense', category: 'machine', amount: 2000, date: '2025-12-30', note: 'Pump Diesel Cost' },
+            { id: 31, type: 'income', category: 'sell', amount: 95000, date: '2026-01-10', note: 'Sugarcane Sale to Nayagarh Sugar Mill' },
+            { id: 32, type: 'expense', category: 'fertilizer', amount: 12000, date: '2026-01-15', note: 'Potash and Super Phosphate' },
+            { id: 33, type: 'income', category: 'govt', amount: 4000, date: '2026-02-01', note: 'Odisha Farm Equipment Subsidy' },
+            { id: 34, type: 'expense', category: 'labor', amount: 15000, date: '2026-02-10', note: 'Sugarcane Harvesting Labor' },
+            { id: 35, type: 'expense', category: 'transport', amount: 3500, date: '2026-02-12', note: 'Truck Rent for Sugarcane Transport' },
+        ];
+    });
+
+    const [goals, setGoals] = useState([
+        { id: 1, title: 'ଟ୍ରାକ୍ଟର କିଣିବା (Tractor Fund)', target: 550000, current: 124000, deadline: '2026-12-30', color: 'bg-blue-500' },
+        { id: 2, title: 'ପିଲାଙ୍କ ଉଚ୍ଚଶିକ୍ଷା (Education Fund)', target: 200000, current: 85000, deadline: '2027-05-15', color: 'bg-green-500' },
+        { id: 3, title: 'ନୂଆ ବୋରୱେଲ୍ (Borewell Installation)', target: 80000, current: 45000, deadline: '2026-03-20', color: 'bg-orange-500' },
+        { id: 4, title: 'ଝିଅ ବାହାଘର (Marriage Fund)', target: 500000, current: 150000, deadline: '2028-11-25', color: 'bg-pink-500' }
     ]);
 
     const [newEntry, setNewEntry] = useState({ type: 'expense', amount: '', category: 'seeds', note: '' });
+
+    useEffect(() => {
+        localStorage.setItem('gramai_farm_transactions', JSON.stringify(transactions));
+    }, [transactions]);
 
     // 3. Derived Calculations
     const totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
     const totalExpense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
     const balance = totalIncome - totalExpense;
 
-    const deleteTransaction = (id) => {
-        setTransactions(transactions.filter(t => t.id !== id));
+    const filteredTransactions = transactions.filter(t => {
+        if (filterType === 'all') return true;
+        return t.type === filterType;
+    });
+
+    const categories = {
+        expense: [
+            { id: 'seeds', label: { en: 'Seeds', od: 'ବିହନ' }, icon: Sprout, color: 'text-green-600 bg-green-100' },
+            { id: 'fertilizer', label: { en: 'Fertilizer', od: 'ସାର' }, icon: Leaf, color: 'text-emerald-600 bg-emerald-100' },
+            { id: 'labor', label: { en: 'Labor', od: 'ଶ୍ରମିକ' }, icon: Users, color: 'text-orange-600 bg-orange-100' },
+            { id: 'machine', label: { en: 'Machine', od: 'ଯନ୍ତ୍ରପାତି' }, icon: Tractor, color: 'text-blue-600 bg-blue-100' },
+            { id: 'other', label: { en: 'Other', od: 'ଅନ୍ୟାନ୍ୟ' }, icon: AlertTriangle, color: 'text-slate-600 bg-slate-100' }
+        ],
+        income: [
+            { id: 'sell', label: { en: 'Crop Sale', od: 'ଫସଲ ବିକ୍ରୟ' }, icon: Coins, color: 'text-yellow-600 bg-yellow-100' },
+            { id: 'govt', label: { en: 'Govt Scheme', od: 'ସରକାରୀ ଯୋଜନା' }, icon: IndianRupee, color: 'text-green-600 bg-green-100' },
+            { id: 'loan', label: { en: 'Loan', od: 'ଋଣ' }, icon: Wallet, color: 'text-purple-600 bg-purple-100' }
+        ]
     };
 
+    // 4. Handlers
     const addTransaction = () => {
-        if (!newEntry.amount) return;
-        const newTrans = {
+        if (!newEntry.amount || isNaN(newEntry.amount)) return toast.error("Enter valid amount");
+        const entry = {
             id: Date.now(),
             ...newEntry,
             amount: parseFloat(newEntry.amount),
             date: new Date().toISOString().split('T')[0]
         };
-        setTransactions([newTrans, ...transactions]);
+        setTransactions([entry, ...transactions]);
         setShowAddModal(false);
         setNewEntry({ type: 'expense', amount: '', category: 'seeds', note: '' });
+        toast.success("Transaction recorded");
     };
 
-    // 4. Chart Data
-    const chartData = {
-        labels: ['Income', 'Expense', 'Savings'],
-        datasets: [
-            {
-                label: 'Amount (₹)',
-                data: [totalIncome, totalExpense, balance],
-                backgroundColor: ['rgba(34, 197, 94, 0.8)', 'rgba(239, 68, 68, 0.8)', 'rgba(59, 130, 246, 0.8)'],
-                borderRadius: 10,
-            }
-        ]
+    const deleteTransaction = (id) => {
+        setTransactions(prev => prev.filter(t => t.id !== id));
+        toast.info("Deleted transaction");
     };
 
-    const expenseCategories = transactions
-        .filter(t => t.type === 'expense')
-        .reduce((acc, t) => {
-            acc[t.category] = (acc[t.category] || 0) + t.amount;
-            return acc;
-        }, {});
-
-    const pieData = {
-        labels: Object.keys(expenseCategories).map(k => k.toUpperCase()),
-        datasets: [
-            {
-                data: Object.values(expenseCategories),
-                backgroundColor: [
-                    '#F87171', '#FBBF24', '#34D399', '#60A5FA', '#A78BFA'
-                ],
-                borderWidth: 0
-            }
-        ]
-    };
-
-    // 5. Categories Config
-    const categories = {
-        expense: [
-            { id: 'seeds', label: 'Seeds', icon: Sprout, color: 'text-green-600 bg-green-100' },
-            { id: 'fertilizer', label: 'Fertilizer', icon: Leaf, color: 'text-emerald-600 bg-emerald-100' },
-            { id: 'labor', label: 'Labor', icon: Users, color: 'text-orange-600 bg-orange-100' },
-            { id: 'machine', label: 'Machine', icon: Tractor, color: 'text-blue-600 bg-blue-100' },
-            { id: 'other', label: 'Other', icon: AlertTriangle, color: 'text-slate-600 bg-slate-100' }
-        ],
-        income: [
-            { id: 'sell', label: 'Crop Sale', icon: Coins, color: 'text-yellow-600 bg-yellow-100' },
-            { id: 'govt', label: 'Govt Scheme', icon: IndianRupee, color: 'text-green-600 bg-green-100' },
-            { id: 'loan', label: 'Loan', icon: Wallet, color: 'text-purple-600 bg-purple-100' }
-        ]
-    };
-
-    const downloadLedger = () => {
+    const downloadPDF = () => {
         try {
             const doc = new jsPDF();
-            doc.setFontSize(22);
-            doc.text("GramAI - Financial Ledger", 20, 20);
-
-            doc.setFontSize(14);
-            doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, 30);
-            doc.text(`Balance: Rs. ${balance}`, 20, 40);
-
-            doc.line(20, 50, 190, 50);
-
-            let y = 60;
+            doc.setFillColor(34, 197, 94);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(24);
+            doc.text("GramAI Farm Ledger Report", 105, 25, { align: 'center' });
+            
+            doc.setTextColor(50, 50, 50);
             doc.setFontSize(12);
-            doc.text("Date | Type | Category | Amount", 20, y);
+            doc.text(`Farmer ID: GA-${Math.floor(Math.random()*9000)+1000}`, 20, 50);
+            doc.text(`Date of Report: ${new Date().toLocaleDateString()}`, 20, 57);
+            
+            doc.line(20, 65, 190, 65);
+            doc.setFontSize(14);
+            doc.text(`Total Income: Rs. ${totalIncome.toLocaleString()}`, 20, 75);
+            doc.text(`Total Expense: Rs. ${totalExpense.toLocaleString()}`, 20, 82);
+            doc.setTextColor(34, 197, 94);
+            doc.text(`Net Balance: Rs. ${balance.toLocaleString()}`, 20, 89);
+            
+            doc.setTextColor(100, 100, 100);
+            doc.setFontSize(10);
+            let y = 110;
+            doc.text("DATE | TYPE | CATEGORY | AMOUNT | NOTE", 20, y);
+            doc.line(20, y+2, 190, y+2);
             y += 10;
-
-            transactions.forEach(t => {
-                const line = `${t.date} | ${t.type.toUpperCase()} | ${t.category} | Rs. ${t.amount}`;
+            
+            transactions.forEach((t, i) => {
+                const line = `${t.date} | ${t.type.toUpperCase()} | ${t.category} | ${t.amount} | ${t.note || '-'}`;
                 doc.text(line, 20, y);
-                y += 10;
-                if (y > 280) { // New page if full
-                    doc.addPage();
-                    y = 20;
-                }
+                y += 8;
+                if (y > 280) { doc.addPage(); y = 20; }
             });
+            
+            doc.save("GramAI_Farm_Ledger.pdf");
+            toast.success("PDF Downloaded!");
+        } catch (e) { toast.error("PDF Export failed"); }
+    };
 
-            doc.save("ledger.pdf");
-            toast.success("Ledger Downloaded!");
-        } catch (err) {
-            console.error(err);
-            toast.error("Download Failed");
-        }
+    // 5. Chart Config
+    const chartData = {
+        labels: ['Income', 'Expense', 'Balance'],
+        datasets: [{
+            data: [totalIncome, totalExpense, balance],
+            backgroundColor: ['#22c55e', '#ef4444', '#3b82f6'],
+            borderRadius: 12,
+            maxBarThickness: 50
+        }]
+    };
+
+    const doughnutData = {
+        labels: ['Seeds', 'Fertilizer', 'Labor', 'Machine', 'Other'],
+        datasets: [{
+            data: [4000, 12500, 8000, 4500, 1000], // Mock breakdown
+            backgroundColor: ['#4ade80', '#10b981', '#f97316', '#3b82f6', '#94a3b8'],
+            borderWidth: 0
+        }]
     };
 
     return (
-        <div className="pb-24 space-y-6">
-            {/* 1. Wallet Card (App-like Header) */}
-            <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-slate-900 to-slate-800 text-white p-8 shadow-2xl">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
-
-                <div className="relative z-10 flex justify-between items-start mb-8">
-                    <div>
-                        <p className="text-white/60 font-bold uppercase tracking-widest text-xs mb-1">{getVal(t_ui.balance)}</p>
-                        <h2 className="text-4xl md:text-5xl font-black tracking-tight">₹{balance.toLocaleString()}</h2>
-                    </div>
-                    <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-md">
-                        <Wallet className="w-8 h-8 text-blue-400" />
-                    </div>
-                </div>
-
-                <div className="relative z-10 flex gap-4">
-                    <div className="flex-1 bg-white/10 backdrop-blur-md p-4 rounded-2xl flex items-center gap-3">
-                        <div className="p-2 bg-green-500/20 rounded-xl">
-                            <ArrowRight className="w-5 h-5 text-green-400 -rotate-45" />
-                        </div>
+        <div className="max-w-4xl mx-auto space-y-6 pb-24 px-4 sm:px-0">
+            {/* Header / Wallet Section */}
+            <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-900 p-8 text-white shadow-2xl">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-primary-600/20 rounded-full blur-[100px] -mr-32 -mt-32"></div>
+                <div className="relative z-10">
+                    <div className="flex justify-between items-start mb-10">
                         <div>
-                            <p className="text-[10px] text-white/60 font-bold uppercase">{getVal(t_ui.income)}</p>
-                            <p className="text-lg font-bold text-green-400">₹{totalIncome.toLocaleString()}</p>
+                            <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px] mb-2">{getT('balance')}</p>
+                            <h2 className="text-5xl font-black italic">₹{balance.toLocaleString()}</h2>
+                        </div>
+                        <div className="flex gap-2">
+                            <button 
+                                onClick={() => {
+                                    setIsScanning(true);
+                                    setTimeout(() => {
+                                        setIsScanning(false);
+                                        const mockAmt = Math.floor(Math.random() * 5000) + 1000;
+                                        setNewEntry({ type: 'expense', amount: mockAmt.toString(), category: 'seeds', note: 'AI Scanned Bill' });
+                                        setShowAddModal(true);
+                                        toast.success("Bill Scanned! Confirm details.");
+                                    }, 2000);
+                                }}
+                                className="p-4 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/5 shadow-xl hover:bg-primary-600 transition-all group"
+                            >
+                                {isScanning ? <Clock className="w-5 h-5 text-white animate-spin" /> : <Camera className="w-5 h-5 text-primary-400 group-hover:text-white" />}
+                            </button>
+                            <div className="p-4 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/5 shadow-xl">
+                                <Wallet className="w-5 h-5 text-primary-400" />
+                            </div>
                         </div>
                     </div>
-                    <div className="flex-1 bg-white/10 backdrop-blur-md p-4 rounded-2xl flex items-center gap-3">
-                        <div className="p-2 bg-red-500/20 rounded-xl">
-                            <ArrowRight className="w-5 h-5 text-red-400 rotate-45" />
+                    
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-white/5 backdrop-blur-md p-5 rounded-[1.5rem] border border-white/5 flex items-center gap-4">
+                            <div className="p-3 bg-green-500/20 rounded-xl"><IndianRupee className="w-5 h-5 text-green-400" /></div>
+                            <div>
+                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{getT('income')}</p>
+                                <p className="text-xl font-black text-green-400">₹{totalIncome.toLocaleString()}</p>
+                            </div>
                         </div>
-                        <div>
-                            <p className="text-[10px] text-white/60 font-bold uppercase">{getVal(t_ui.expense)}</p>
-                            <p className="text-lg font-bold text-red-400">₹{totalExpense.toLocaleString()}</p>
+                        <div className="bg-white/5 backdrop-blur-md p-5 rounded-[1.5rem] border border-white/5 flex items-center gap-4">
+                            <div className="p-3 bg-red-500/20 rounded-xl"><IndianRupee className="w-5 h-5 text-red-400" /></div>
+                            <div>
+                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{getT('expense')}</p>
+                                <p className="text-xl font-black text-red-400">₹{totalExpense.toLocaleString()}</p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* 2. Tabs Navigation */}
-            <div className="bg-white dark:bg-slate-900 p-2 rounded-2xl flex gap-2 shadow-sm border border-slate-100 dark:border-slate-800 overflow-x-auto">
+            {/* Navigation Tabs */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-2 rounded-2xl flex gap-1 overflow-x-auto scrollbar-hide shadow-sm">
                 {['overview', 'ledger', 'analysis', 'advisory'].map(tab => (
                     <button
                         key={tab}
                         onClick={() => setActiveTab(tab)}
-                        className={`flex-1 py-3 px-6 rounded-xl font-bold text-sm transition-all whitespace-nowrap ${activeTab === tab
-                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-lg'
+                        className={`flex-1 py-3 px-6 rounded-xl font-black text-[11px] uppercase tracking-wider transition-all whitespace-nowrap ${activeTab === tab
+                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xl'
                             : 'text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800'
                             }`}
                     >
-                        {getVal(t_ui[tab])}
+                        {getT(tab)}
                     </button>
                 ))}
             </div>
 
-            {/* 3. Tab Content */}
+            {/* Tab Content */}
             <AnimatePresence mode="wait">
                 {activeTab === 'overview' && (
-                    <motion.div
-                        key="overview"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className="space-y-6"
-                    >
-                        {/* Animated Poster-Style Scheme Money Guide */}
-                        <motion.div 
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, type: 'spring', bounce: 0.4 }}
-                            className="relative overflow-hidden bg-white dark:bg-slate-900 rounded-[3rem] border-4 border-amber-400 dark:border-amber-600 shadow-2xl group"
-                        >
-                            {/* Decorative Background Patterns */}
-                            <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-amber-400/20 to-transparent"></div>
-                            <div className="absolute -top-32 -right-32 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl pointer-events-none"></div>
-                            <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-green-400/10 rounded-full blur-3xl pointer-events-none"></div>
-
-                            <div className="relative z-10 p-8 md:p-10">
-                                {/* Poster Header */}
-                                <div className="text-center mb-10">
-                                    <motion.div 
-                                        initial={{ scale: 0 }}
-                                        animate={{ scale: 1 }}
-                                        transition={{ delay: 0.2, type: 'spring' }}
-                                        className="inline-flex items-center justify-center p-4 bg-amber-500 rounded-full shadow-xl mb-4"
-                                    >
-                                        <IndianRupee className="w-10 h-10 text-white" />
-                                    </motion.div>
-                                    <h2 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white mb-4 tracking-tight drop-shadow-sm uppercase">
-                                        {lang === 'or' ? 'ଯୋଜନା ଟଙ୍କାର ସଠିକ୍ ବ୍ୟବହାର' : lang === 'hi' ? 'योजना के पैसे का सही उपयोग' : 'Smart Scheme Investment'}
-                                    </h2>
-                                    <p className="text-lg md:text-xl font-bold text-amber-600 dark:text-amber-500 max-w-2xl mx-auto">
-                                        {lang === 'or' ? 'ପ୍ରତି କିସ୍ତିରେ ମିଳୁଥିବା ₹୨,୦୦୦ କୁ କିପରି ବୁଦ୍ଧିମାନ ଭାବେ ଲଗାଇବେ?' : lang === 'hi' ? 'हर किश्त में मिलने वाले ₹2,000 को बुद्धिमानी से कैसे निवेश करें?' : 'How to wisely invest the ₹2,000 you get every 4 months?'}
-                                    </p>
-                                    <div className="inline-block mt-4 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-6 py-2 rounded-full text-sm font-black border border-red-200 dark:border-red-800">
-                                        🚨 {lang === 'or' ? 'ଅନାବଶ୍ୟକ ଖର୍ଚ୍ଚ ବନ୍ଦ କରନ୍ତୁ!' : lang === 'hi' ? 'फालतू खर्च बंद करें!' : 'Stop wasting it on daily expenses!'}
+                    <motion.div key="overview" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-6">
+                        {/* Scheme Poster */}
+                        <div className="bg-gradient-to-br from-amber-400 to-orange-600 rounded-[3rem] p-8 text-white relative overflow-hidden shadow-2xl group">
+                            <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+                            <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
+                                <div className="p-6 bg-white/20 backdrop-blur-2xl rounded-full border border-white/20 shadow-2xl animate-pulse">
+                                    <IndianRupee size={20} className="text-white" />
+                                </div>
+                                <div>
+                                    <h3 className="text-4xl font-black italic tracking-tighter leading-none mb-3">PM-KISAN <span className="text-slate-900">PRO PLAN</span></h3>
+                                    <p className="text-lg font-bold text-white/90 max-w-md">Next ₹2000 is coming in 15 days. Don't spend it on groceries! Buy high-quality seeds.</p>
+                                    <div className="flex gap-4 mt-6 justify-center md:justify-start">
+                                        <button 
+                                            onClick={() => {
+                                                setShowSchemeModal(true);
+                                                toast.info("Opening PM-KISAN Pro Flow...");
+                                            }}
+                                            className="px-6 py-3 bg-slate-900 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform"
+                                        >
+                                            {getT('applyNow')}
+                                        </button>
+                                        <button 
+                                            onClick={() => setShowSchemeModal(true)}
+                                            className="px-6 py-3 bg-white text-slate-900 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:scale-105 transition-transform"
+                                        >
+                                            {getT('viewDetails')}
+                                        </button>
                                     </div>
                                 </div>
-
-                                {/* Pipeline Visual Concept */}
-                                <div className="relative max-w-5xl mx-auto">
-                                    {/* Timeline Line (Desktop only) */}
-                                    <div className="hidden md:block absolute top-[45%] left-[10%] right-[10%] h-2 bg-gradient-to-r from-amber-200 via-green-300 to-emerald-400 rounded-full z-0"></div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
-                                        {/* Step 1: Savings */}
-                                        <motion.div 
-                                            whileHover={{ y: -10, scale: 1.05 }}
-                                            className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl p-6 rounded-3xl border-2 border-amber-200 dark:border-amber-800 shadow-xl text-center relative"
-                                        >
-                                            <div className="absolute -top-3 right-4 bg-amber-500 text-white text-[10px] font-black px-3 py-1 rounded-full shadow-sm">
-                                                {lang === 'or' ? 'ମାସ ୧-୪' : lang === 'hi' ? 'महीना 1-4' : 'MONTH 1-4'}
-                                            </div>
-                                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-amber-500 text-white font-black text-xl rounded-full flex justify-center items-center shadow-lg border-4 border-white dark:border-slate-900">1</div>
-                                            <div className="w-20 h-20 mx-auto bg-amber-100 dark:bg-amber-900/40 rounded-2xl flex items-center justify-center mb-4 mt-4">
-                                                <PiggyBank className="w-10 h-10 text-amber-600" />
-                                            </div>
-                                            <h4 className="text-xl font-black text-slate-800 dark:text-white mb-2">
-                                                {lang === 'or' ? 'ପ୍ରଥମେ ସଞ୍ଚୟ କରନ୍ତୁ' : lang === 'hi' ? 'पहले बैंक में बचाएं' : 'Save It First'}
-                                            </h4>
-                                            <p className="text-sm font-bold text-amber-600 bg-amber-50 dark:bg-amber-900/20 py-2 rounded-xl mb-3">
-                                                ₹2000 {lang === 'or' ? 'ମିଳିବା କ୍ଷଣି ବ୍ୟାଙ୍କରେ ରଖନ୍ତୁ' : lang === 'hi' ? 'आते ही बैंक में रखें' : 'Banked immediately'}
-                                            </p>
-                                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                                                {lang === 'or' ? 'ଏହାକୁ ନଗଦ ଆକାରରେ ବାହାର କରନ୍ତୁ ନାହିଁ। ବ୍ୟାଙ୍କରେ ରଖିଲେ ଏହା ସୁରକ୍ଷିତ ରହିବ ଏବଂ ଖର୍ଚ୍ଚ ହେବ ନାହିଁ।' : lang === 'hi' ? 'इसे नकद में बाहर न निकालें। बैंक में रखने से यह रोज़मर्रा के खर्चों से सुरक्षित रहेगा।' : 'Do not withdraw as cash. Keep it in the bank account so it is not spent on groceries.'}
-                                            </p>
-                                        </motion.div>
-
-                                        {/* Step 2: Planning */}
-                                        <motion.div 
-                                            whileHover={{ y: -10, scale: 1.05 }}
-                                            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-                                            className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl p-6 rounded-3xl border-2 border-green-200 dark:border-green-800 shadow-xl text-center relative mt-0 md:mt-12"
-                                        >
-                                            <div className="absolute -top-3 right-4 bg-green-500 text-white text-[10px] font-black px-3 py-1 rounded-full shadow-sm">
-                                                {lang === 'or' ? 'ମାସ ୫-୮' : lang === 'hi' ? 'महीना 5-8' : 'MONTH 5-8'}
-                                            </div>
-                                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-green-500 text-white font-black text-xl rounded-full flex justify-center items-center shadow-lg border-4 border-white dark:border-slate-900">2</div>
-                                            <div className="w-20 h-20 mx-auto bg-green-100 dark:bg-green-900/40 rounded-2xl flex items-center justify-center mb-4 mt-4">
-                                                <Sprout className="w-10 h-10 text-green-600" />
-                                            </div>
-                                            <h4 className="text-xl font-black text-slate-800 dark:text-white mb-2">
-                                                {lang === 'or' ? 'ଋତୁ ପୂର୍ବ କ୍ରୟ' : lang === 'hi' ? 'सीजन से पहले खरीद' : 'Pre-Season Buy'}
-                                            </h4>
-                                            <p className="text-sm font-bold text-green-600 bg-green-50 dark:bg-green-900/20 py-2 rounded-xl mb-3">
-                                                {lang === 'or' ? 'ବିହନ ଏବଂ ସାର କିଣନ୍ତୁ' : lang === 'hi' ? 'बीज और खाद खरीदें' : 'Seeds & Fertilizer'}
-                                            </p>
-                                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                                                {lang === 'or' ? 'ମିଳିଥିବା ଟଙ୍କାରୁ ଅଗ୍ରୀମ ବିହନ ଏବଂ ସାର କିଣି ରଖନ୍ତୁ। ପରେ ଦର ବଢିଗଲେ ବି ଆପଣଙ୍କୁ ଚିନ୍ତା ନାହିଁ।' : lang === 'hi' ? 'इस पैसे से बुवाई के लिए उन्नत बीज और खाद खरीदें। समय पर चीजें तैयार रहेंगी।' : 'Use the ₹2000 to buy advanced seeds & fertilizers. Prevents loan dependencies later.'}
-                                            </p>
-                                        </motion.div>
-
-                                        {/* Step 3: Yield */}
-                                        <motion.div 
-                                            whileHover={{ y: -10, scale: 1.05 }}
-                                            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-                                            className="bg-emerald-600 p-6 rounded-3xl shadow-xl shadow-emerald-600/30 text-center relative mt-0 md:mt-24 transform md:-rotate-2"
-                                        >
-                                            <div className="absolute -top-3 right-4 bg-white text-emerald-600 text-[10px] font-black px-3 py-1 rounded-full shadow-sm">
-                                                {lang === 'or' ? 'ମାସ ୯-୧୨' : lang === 'hi' ? 'महीना 9-12' : 'MONTH 9-12'}
-                                            </div>
-                                            <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 bg-white text-emerald-600 font-black text-xl rounded-full flex justify-center items-center shadow-lg border-4 border-emerald-600">3</div>
-                                            <div className="w-20 h-20 mx-auto bg-white/20 rounded-2xl flex items-center justify-center mb-4 mt-4">
-                                                <TrendingUp className="w-10 h-10 text-white" />
-                                            </div>
-                                            <h4 className="text-xl font-black text-white mb-2">
-                                                {lang === 'or' ? 'ବଡ଼ ଲାଭ ପାଆନ୍ତୁ!' : lang === 'hi' ? 'बड़ा लाभ पाएं!' : 'Massive Profit!'}
-                                            </h4>
-                                            <p className="text-sm font-black text-emerald-900 bg-white py-2 rounded-xl mb-3">
-                                                {lang === 'or' ? 'ଭଲ ଅମଳ, ଅଧିକ ଆୟ' : lang === 'hi' ? 'अच्छी फसल, ज्यादा कमाई' : 'Better Yield, More Income'}
-                                            </p>
-                                            <p className="text-xs font-medium text-emerald-100">
-                                                {lang === 'or' ? 'ଏହି ଛୋଟ ବିନିଯୋଗ ଆପଣଙ୍କୁ ଖରାପ ଋଣରୁ ବଞ୍ଚାଇବା ସହ ଅମଳ ବୃଦ୍ଧି କରିବ!' : lang === 'hi' ? 'यह छोटा निवेश आपको कर्ज से बचाएगा और उपज को दोगुना कर देगा!' : 'This ₹2000 smart investment protects from high-interest loans & boosts output.'}
-                                            </p>
-                                        </motion.div>
-                                    </div>
-                                </div>
-                                
-                                <div className="mt-12 p-5 bg-amber-50 dark:bg-amber-900/30 rounded-2xl border-2 border-dashed border-amber-300 dark:border-amber-700 max-w-2xl mx-auto flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-                                    <div className="p-3 bg-white dark:bg-slate-800 rounded-xl shadow-sm rotate-12">
-                                        <Milestone className="w-8 h-8 text-amber-500" />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-black text-slate-800 dark:text-amber-100 text-lg">💡 GramAI Pro Tip:</h4>
-                                        <p className="text-sm text-slate-600 dark:text-amber-200/80 font-medium">
-                                            {lang === 'or' ? 'ମନେରଖନ୍ତୁ: ୩ଟି କିସ୍ତିରେ ମୋଟ ₹୬୦୦୦ ମିଳେ। ଦୁଇଟି କିସ୍ତି ଚାଷରେ ଲଗାନ୍ତୁ, ଗୋଟିଏକୁ ଜରୁରୀ ପରିସ୍ଥିତି ପାଇଁ ସାଇତି ରଖନ୍ତୁ।' : lang === 'hi' ? 'याद रखें: आपको साल में ₹6000 (3 किश्त) मिलते हैं। 2 को खेती में निवेश करें, 1 को आपात स्थिति के लिए बचाएं।' : 'Remember: You get ₹6000/year (3 installments). Invest 2 in crops, keep 1 in Bank for emergencies.'}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </motion.div>
-
-                        {/* Quick Stats Chart */}
-                        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800">
-                            <div className="h-64">
-                                <Bar
-                                    data={chartData}
-                                    options={{
-                                        responsive: true,
-                                        maintainAspectRatio: false,
-                                        plugins: { legend: { display: false } },
-                                        scales: { y: { grid: { display: false } }, x: { grid: { display: false } } }
-                                    }}
-                                />
                             </div>
                         </div>
 
-                        {/* Recent Transactions */}
-                        <div>
-                            <div className="flex justify-between items-center mb-4 px-2">
-                                <h3 className="font-black text-lg text-slate-700 dark:text-slate-300">{getVal(t_ui.recent)}</h3>
-                                <button onClick={() => setActiveTab('ledger')} className="text-primary-600 font-bold text-sm">View All</button>
+                        {/* Goals Section */}
+                        <div className="space-y-4">
+                            <div className="flex justify-between items-center px-4">
+                                <h4 className="text-lg font-black italic flex items-center gap-2"><Target className="text-primary-600" /> {getT('goals')}</h4>
+                                <button className="text-[10px] font-black uppercase text-primary-600 border-b-2 border-primary-600">{getT('addGoal')}</button>
                             </div>
-                            <div className="space-y-3">
-                                {transactions.slice(0, 3).map(t => (
-                                    <TransactionItem key={t.id} t={t} categories={categories} />
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {goals.map(goal => (
+                                    <div 
+                                        key={goal.id} 
+                                        onClick={() => setSelectedGoal(goal)}
+                                        className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group cursor-pointer"
+                                    >
+                                        <div className="flex justify-between items-start mb-4">
+                                            <h5 className="font-black text-slate-800 dark:text-white leading-tight">{goal.title}</h5>
+                                            <div className="bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-slate-400 group-hover:text-primary-600 transition-colors"><Plus size={14} /></div>
+                                        </div>
+                                        <div className="flex items-end justify-between mb-2">
+                                            <p className="text-2xl font-black italic">₹{goal.current.toLocaleString()}</p>
+                                            <p className="text-[10px] font-bold text-slate-400 uppercase">Target: ₹{goal.target.toLocaleString()}</p>
+                                        </div>
+                                        <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                            <motion.div 
+                                                initial={{ width: 0 }} 
+                                                animate={{ width: `${(goal.current / goal.target) * 100}%` }}
+                                                className={`h-full ${goal.color}`}
+                                            />
+                                        </div>
+                                        <div className="flex justify-between mt-2 text-[9px] font-black uppercase tracking-widest text-slate-400 italic">
+                                            <span>{Math.round((goal.current / goal.target) * 100)}% Reached</span>
+                                            <span>Due: {goal.deadline}</span>
+                                        </div>
+                                    </div>
                                 ))}
                             </div>
                         </div>
@@ -397,417 +381,335 @@ const FinancialPlanning = () => {
                 )}
 
                 {activeTab === 'ledger' && (
-                    <motion.div
-                        key="ledger"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="space-y-4"
-                    >
-                        <div className="flex gap-2 overflow-x-auto pb-2">
-                            {/* Filters mock */}
-                            <button className="px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold whitespace-nowrap">This Month</button>
-                            <button className="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold whitespace-nowrap">Last Month</button>
-                            <button className="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold whitespace-nowrap">Income Only</button>
-                            <button className="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-bold whitespace-nowrap">Expense Only</button>
-                            <button
-                                onClick={downloadLedger}
-                                className="px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1 ml-auto"
-                            >
-                                <Download className="w-4 h-4" /> Download PDF
+                    <motion.div key="ledger" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+                        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                            {['all', 'income', 'expense'].map(f => (
+                                <button 
+                                    key={f}
+                                    onClick={() => setFilterType(f)}
+                                    className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${filterType === f ? 'bg-primary-600 text-white shadow-lg' : 'bg-white dark:bg-slate-800 text-slate-400 border border-slate-100 dark:border-slate-700'}`}
+                                >
+                                    {f}
+                                </button>
+                            ))}
+                            <button onClick={downloadPDF} className="ml-auto px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                                <Download size={14} /> PDF
                             </button>
                         </div>
-
-                        {transactions.map(t => (
-                            <TransactionItem
-                                key={t.id}
-                                t={t}
-                                categories={categories}
-                                onDelete={() => deleteTransaction(t.id)}
-                            />
-                        ))}
-
-                        {transactions.length === 0 && (
-                            <div className="text-center py-10 text-slate-400">
-                                <p>No transactions found</p>
-                            </div>
-                        )}
+                        
+                        <div className="space-y-3">
+                            {filteredTransactions.map(t => (
+                                <div key={t.id} className="flex items-center justify-between p-5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] hover:shadow-xl transition-all group relative">
+                                    <div className="flex items-center gap-5">
+                                        <div className={`p-4 rounded-[1.2rem] ${t.type === 'income' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
+                                            {categories[t.type].find(c => c.id === t.category)?.icon ? React.createElement(categories[t.type].find(c => c.id === t.category).icon, { size: 24 }) : <Info size={20} />}
+                                        </div>
+                                        <div>
+                                            <p className="font-black text-slate-800 dark:text-white mb-0.5">{t.note || t.category}</p>
+                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t.date} • {t.category}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-6">
+                                        <div className="text-right">
+                                            <p className={`text-xl font-black italic ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
+                                                {t.type === 'income' ? '+' : '-'}₹{t.amount.toLocaleString()}
+                                            </p>
+                                            <span className="text-[9px] font-black text-slate-300 uppercase leading-none">{getT('verified')}</span>
+                                        </div>
+                                        <button onClick={() => deleteTransaction(t.id)} className="p-3 text-slate-200 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all opacity-0 group-hover:opacity-100">
+                                            <Trash2 size={18} />
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                            {filteredTransactions.length === 0 && (
+                                <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/20 rounded-[3rem] border-2 border-dashed border-slate-200 dark:border-slate-800">
+                                    <History size={20} className="mx-auto text-slate-200 mb-4" />
+                                    <p className="font-bold text-slate-400">No transactions found for this filter.</p>
+                                </div>
+                            )}
+                        </div>
                     </motion.div>
                 )}
 
                 {activeTab === 'analysis' && (
-                    <motion.div
-                        key="analysis"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="grid grid-cols-1 md:grid-cols-2 gap-6"
-                    >
-                        <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800">
-                            <h3 className="font-black text-lg mb-6">Expense Breakdown</h3>
+                    <motion.div key="analysis" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-white dark:bg-slate-900 p-8 rounded-[3rem] border border-slate-100 dark:border-slate-800 shadow-xl">
+                            <h4 className="text-xl font-black italic mb-8">{getT('assetFlow')}</h4>
                             <div className="h-64 flex items-center justify-center">
-                                <Doughnut
-                                    data={pieData}
-                                    options={{
-                                        responsive: true,
-                                        maintainAspectRatio: false,
-                                        plugins: { legend: { position: 'bottom' } }
-                                    }}
-                                />
+                                <Bar data={chartData} options={{ responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: { display: false } }, x: { grid: { display: false } } } }} />
                             </div>
                         </div>
-
-                        <div className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-3xl border border-blue-100 dark:border-blue-800">
-                            <h3 className="font-black text-lg text-blue-800 dark:text-blue-300 mb-4">Smart Insights</h3>
-                            <ul className="space-y-4">
-                                <li className="flex gap-3 items-start">
-                                    <div className="p-2 bg-white/50 rounded-lg text-blue-600"><TrendingUp className="w-5 h-5" /></div>
-                                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Your fertilizer spending is <span className="text-red-500 font-bold">15% higher</span> than last month.</p>
-                                </li>
-                                <li className="flex gap-3 items-start">
-                                    <div className="p-2 bg-white/50 rounded-lg text-green-600"><PiggyBank className="w-5 h-5" /></div>
-                                    <p className="text-sm font-medium text-slate-600 dark:text-slate-400">You saved <span className="text-green-600 font-bold">₹12,000</span> this season! Good job.</p>
-                                </li>
-                            </ul>
+                        <div className="bg-slate-900 p-8 rounded-[3rem] text-white shadow-2xl relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-primary-600/30 blur-[50px] -mr-16 -mt-16"></div>
+                            <h4 className="text-xl font-black italic mb-8 flex items-center gap-2">{getT('insights')} <Sparkles size={18} className="text-amber-400" /></h4>
+                            <div className="space-y-6">
+                                <div onClick={() => toast.info("Soil testing booked for your farm!")} className="flex gap-4 cursor-pointer hover:bg-white/5 p-2 rounded-2xl transition-all">
+                                    <div className="p-3 bg-white/10 rounded-xl shrink-0"><TrendingDown className="text-red-400" /></div>
+                                    <p className="text-sm font-bold text-slate-300 leading-relaxed">Your fertilizer spending is 22% higher than similar farms in your area. <span className="text-primary-400 underline">Book Soil Test</span></p>
+                                </div>
+                                <div className="flex gap-4">
+                                    <div className="p-3 bg-white/10 rounded-xl shrink-0"><ShieldCheck className="text-green-400" /></div>
+                                    <p className="text-sm font-bold text-slate-300 leading-relaxed">You have enough savings to buy seeds for Kharif without a loan! Debt risk: <span className="text-green-400">Low</span></p>
+                                </div>
+                                <div onClick={() => toast.success("Price alert set! We will notify you.")} className="p-4 bg-primary-600/20 border border-primary-600/30 rounded-2xl cursor-pointer hover:bg-primary-600/30 transition-all">
+                                    <p className="text-[10px] uppercase font-black tracking-widest text-primary-400 mb-2">{getT('recommendation')}</p>
+                                    <p className="text-xs font-bold text-white leading-relaxed">Sell your remaining paddy stock by Friday. Prices expected to dip by 4% next week. <span className="underline italic">Set Alert</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {/* Community News Feed */}
+                        <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-8 rounded-[3rem] border border-slate-100 dark:border-slate-800 shadow-xl">
+                            <h4 className="text-xl font-black italic mb-8 flex items-center gap-2"><Newspaper size={20} className="text-primary-600" /> {lang === 'od' ? 'ଚାଷୀ ସମ୍ବାଦ' : 'Farmer News Feed'}</h4>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl">
+                                    <p className="text-[9px] font-black text-primary-600 uppercase mb-2">Mandi Update</p>
+                                    <p className="font-bold text-sm mb-3">Sambalpur Mandi paddy prices up by ₹150/quintal today.</p>
+                                    <button className="text-[10px] font-black text-slate-400 flex items-center gap-1">READ MORE <ArrowRight size={10}/></button>
+                                </div>
+                                <div className="p-5 bg-slate-50 dark:bg-slate-800 rounded-3xl">
+                                    <p className="text-[9px] font-black text-amber-600 uppercase mb-2">Weather Forecast</p>
+                                    <p className="font-bold text-sm mb-3">Heavy rain expected in Coastal Odisha next 48 hours. Protect harvests.</p>
+                                    <button className="text-[10px] font-black text-slate-400 flex items-center gap-1">READ MORE <ArrowRight size={10}/></button>
+                                </div>
+                            </div>
                         </div>
                     </motion.div>
                 )}
 
                 {activeTab === 'advisory' && (
-                    <motion.div
-                        key="advisory"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className="space-y-6"
-                    >
-                        {/* Profile Selector */}
-                        <div className="bg-white dark:bg-slate-900 p-2 rounded-2xl flex gap-2 overflow-x-auto border border-slate-100 dark:border-slate-800">
+                    <motion.div key="advisory" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+                         <div className="bg-white dark:bg-slate-900 p-2 rounded-2xl flex gap-1 overflow-x-auto border border-slate-100 dark:border-slate-800">
                             {[
-                                { id: 'small', label: 'Small Farmer (<2 Acre)' },
-                                { id: 'medium', label: 'Medium (2-10 Acre)' },
-                                { id: 'commercial', label: 'Commercial (>10 Acre)' },
-                                { id: 'provider', label: 'Service Provider' }
-                            ].map(type => (
-                                <button
-                                    key={type.id}
-                                    onClick={() => setFarmerType(type.id)}
-                                    className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${farmerType === type.id
-                                        ? 'bg-primary-600 text-white shadow-md'
-                                        : 'bg-slate-50 dark:bg-slate-800 text-slate-500 hover:bg-slate-100'
-                                        }`}
+                                { id: 'small', label: 'Small (< 2 Ac)' },
+                                { id: 'medium', label: 'Medium (2-10 Ac)' },
+                                { id: 'commercial', label: 'Comm (> 10 Ac)' }
+                            ].map(p => (
+                                <button 
+                                    key={p.id}
+                                    onClick={() => setFarmerType(p.id)}
+                                    className={`flex-1 py-3 px-4 rounded-xl font-black text-[10px] uppercase tracking-wider transition-colors ${farmerType === p.id ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
                                 >
-                                    {type.label}
+                                    {p.label}
                                 </button>
                             ))}
                         </div>
-
-                        {/* Dynamic Content based on Farmer Type */}
-                        <FarmerAdvisoryContent type={farmerType} />
-
+                        <AdvisorySection type={farmerType} />
                     </motion.div>
                 )}
             </AnimatePresence>
 
-            {/* floating Add Button (Mobile feel) */}
+            {/* Floating Action Button */}
             <button
                 onClick={() => setShowAddModal(true)}
-                className="fixed bottom-24 right-6 w-14 h-14 bg-primary-600 text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-40"
+                className="fixed bottom-24 right-6 w-12 h-12 bg-primary-600 text-white rounded-full shadow-[0_10px_40px_rgba(34,197,94,0.4)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-40 border-4 border-white dark:border-slate-900"
             >
-                <Plus className="w-8 h-8" />
+                <Plus size={20} />
             </button>
 
             {/* Add Record Modal */}
             <AnimatePresence>
                 {showAddModal && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-                        onClick={() => setShowAddModal(false)}
-                    >
-                        <motion.div
-                            initial={{ scale: 0.9, y: 50, opacity: 0 }}
-                            animate={{ scale: 1, y: 0, opacity: 1 }}
-                            exit={{ scale: 0.9, y: 50, opacity: 0 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="bg-white dark:bg-slate-900 rounded-[2rem] w-full max-w-md p-6 max-h-[85vh] overflow-y-auto"
-                        >
-                            <div className="flex justify-between items-center mb-6">
-                                <h3 className="text-2xl font-black">{getVal(t_ui.addBtn)}</h3>
-                                <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
-                                    <X className="w-6 h-6" />
-                                </button>
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowAddModal(false)} className="absolute inset-0 bg-black/80 backdrop-blur-md" />
+                        <motion.div initial={{ scale: 0.9, y: 40, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.9, y: 40, opacity: 0 }} className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-[3rem] p-10 shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
+                            <div className="flex justify-between items-center mb-8">
+                                <h3 className="text-3xl font-black italic tracking-tighter">{getT('addBtn')}</h3>
+                                <button onClick={() => setShowAddModal(false)} className="p-3 bg-red-100 text-red-600 rounded-full"><X size={20} /></button>
                             </div>
-
-                            <div className="space-y-6">
-                                {/* Type Selector */}
-                                <div className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl">
-                                    <button
-                                        onClick={() => setNewEntry({ ...newEntry, type: 'expense' })}
-                                        className={`flex-1 py-3 rounded-xl font-black text-sm transition-all ${newEntry.type === 'expense' ? 'bg-white dark:bg-slate-700 shadow-md text-red-600' : 'text-slate-500'}`}
-                                    >
-                                        Expense
-                                    </button>
-                                    <button
-                                        onClick={() => setNewEntry({ ...newEntry, type: 'income' })}
-                                        className={`flex-1 py-3 rounded-xl font-black text-sm transition-all ${newEntry.type === 'income' ? 'bg-white dark:bg-slate-700 shadow-md text-green-600' : 'text-slate-500'}`}
-                                    >
-                                        Income
-                                    </button>
+                            
+                            <div className="space-y-8">
+                                <div className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-[1.5rem]">
+                                    <button onClick={() => setNewEntry({...newEntry, type: 'expense'})} className={`flex-1 py-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${newEntry.type === 'expense' ? 'bg-white dark:bg-slate-700 shadow-xl text-red-600' : 'text-slate-400'}`}>Expense</button>
+                                    <button onClick={() => setNewEntry({...newEntry, type: 'income'})} className={`flex-1 py-4 rounded-xl font-black text-xs uppercase tracking-widest transition-all ${newEntry.type === 'income' ? 'bg-white dark:bg-slate-700 shadow-xl text-green-600' : 'text-slate-400'}`}>Income</button>
                                 </div>
 
-                                {/* Amount */}
                                 <div>
-                                    <label className="text-xs font-bold text-slate-400 uppercase ml-2 mb-2 block">{getVal(t_ui.amount)}</label>
+                                    <label className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] ml-2 mb-3 block">{getT('amount')}</label>
                                     <div className="relative">
-                                        <span className="absolute left-6 top-1/2 -translate-y-1/2 font-black text-2xl text-slate-400">₹</span>
-                                        <input
-                                            type="number"
+                                        <span className="absolute left-6 top-1/2 -translate-y-1/2 text-3xl font-black text-slate-300">₹</span>
+                                        <input 
+                                            type="number" 
                                             value={newEntry.amount}
-                                            onChange={(e) => setNewEntry({ ...newEntry, amount: e.target.value })}
-                                            className="w-full pl-12 pr-6 py-5 bg-slate-50 dark:bg-slate-800 rounded-3xl font-black text-3xl outline-none focus:ring-4 focus:ring-primary-500/20 transition-all text-slate-800 dark:text-white"
+                                            onChange={e => setNewEntry({...newEntry, amount: e.target.value})}
+                                            className="w-full pl-14 pr-8 py-8 bg-slate-50 dark:bg-slate-800 rounded-[2.5rem] text-4xl font-black outline-none focus:ring-4 focus:ring-primary-500/20 transition-all"
                                             placeholder="0"
                                             autoFocus
                                         />
                                     </div>
                                 </div>
 
-                                {/* Category Grid */}
                                 <div>
-                                    <label className="text-xs font-bold text-slate-400 uppercase ml-2 mb-2 block">{getVal(t_ui.category)}</label>
-                                    <div className="grid grid-cols-3 gap-3">
+                                    <label className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] ml-2 mb-3 block">{getT('category')}</label>
+                                    <div className="grid grid-cols-4 gap-3">
                                         {categories[newEntry.type].map(cat => (
-                                            <button
-                                                key={cat.id}
-                                                onClick={() => setNewEntry({ ...newEntry, category: cat.id })}
-                                                className={`p-4 rounded-2xl flex flex-col items-center gap-2 border-2 transition-all ${newEntry.category === cat.id
-                                                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                                                    : 'border-transparent bg-slate-50 dark:bg-slate-800 hover:bg-slate-100'
-                                                    }`}
+                                            <button 
+                                                key={cat.id} 
+                                                onClick={() => setNewEntry({...newEntry, category: cat.id})}
+                                                className={`flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all ${newEntry.category === cat.id ? 'border-primary-600 bg-primary-50 dark:bg-primary-950/30' : 'border-transparent bg-slate-50 dark:bg-slate-800'}`}
                                             >
-                                                <cat.icon className={`w-6 h-6 ${newEntry.category === cat.id ? 'text-primary-600' : 'text-slate-400'
-                                                    }`} />
-                                                <span className={`text-[10px] font-bold text-center leading-tight ${newEntry.category === cat.id ? 'text-primary-700' : 'text-slate-500'
-                                                    }`}>{cat.label}</span>
+                                                <cat.icon size={20} className={newEntry.category === cat.id ? 'text-primary-600' : 'text-slate-400'} />
+                                                <span className={`text-[8px] font-black uppercase truncate w-full text-center ${newEntry.category === cat.id ? 'text-primary-600' : 'text-slate-500'}`}>{cat.label[lang] || cat.label['en']}</span>
                                             </button>
                                         ))}
                                     </div>
                                 </div>
 
-                                {/* Note */}
-                                <div>
-                                    <label className="text-xs font-bold text-slate-400 uppercase ml-2 mb-2 block">Note (Optional)</label>
-                                    <input
-                                        type="text"
-                                        value={newEntry.note}
-                                        onChange={(e) => setNewEntry({ ...newEntry, note: e.target.value })}
-                                        className="w-full px-6 py-4 bg-slate-50 dark:bg-slate-800 rounded-2xl font-medium text-sm outline-none focus:ring-2 focus:ring-primary-500"
-                                        placeholder="e.g. Sold to Raju"
-                                    />
-                                </div>
+                                <input 
+                                    type="text" 
+                                    value={newEntry.note}
+                                    onChange={e => setNewEntry({...newEntry, note: e.target.value})}
+                                    placeholder="Add a note (e.g. Sold to Raju)"
+                                    className="w-full px-8 py-5 bg-slate-50 dark:bg-slate-800 rounded-2xl font-bold text-sm outline-none focus:ring-2 focus:ring-primary-600"
+                                />
 
-                                <button
-                                    onClick={addTransaction}
-                                    className="w-full py-5 bg-primary-600 hover:bg-primary-700 text-white rounded-3xl font-black text-lg shadow-xl shadow-primary-500/30 transition-all active:scale-95 flex items-center justify-center gap-2"
-                                >
-                                    <CheckCircle2 className="w-6 h-6" />
-                                    {getVal(t_ui.save)}
+                                <button onClick={addTransaction} className="w-full py-6 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-[2rem] font-black text-lg tracking-widest shadow-2xl active:scale-95 transition-all uppercase">
+                                    {getT('save')}
                                 </button>
                             </div>
                         </motion.div>
-                    </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+            {/* Goal Contribution Modal */}
+            <AnimatePresence>
+                {selectedGoal && (
+                    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedGoal(null)} className="absolute inset-0 bg-black/80 backdrop-blur-md" />
+                        <motion.div initial={{ scale: 0.9, y: 40, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.9, y: 40, opacity: 0 }} className="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-[3rem] p-10 shadow-2xl overflow-hidden text-center">
+                            <div className={`w-16 h-16 ${selectedGoal.color} rounded-full flex items-center justify-center mx-auto mb-6 text-white shadow-xl`}>
+                                <Target size={30} />
+                            </div>
+                            <h3 className="text-2xl font-black italic mb-2">{selectedGoal.title}</h3>
+                            <p className="text-sm font-bold text-slate-500 mb-8 uppercase tracking-widest">{lang === 'od' ? 'ଟଙ୍କା ଜମା କରନ୍ତୁ' : 'Contribute to Goal'}</p>
+                            
+                            <div className="grid grid-cols-3 gap-3 mb-8">
+                                {[500, 1000, 5000].map(amt => (
+                                    <button 
+                                        key={amt}
+                                        onClick={() => {
+                                            setGoals(prev => prev.map(g => g.id === selectedGoal.id ? {...g, current: g.current + amt} : g));
+                                            toast.success(`₹${amt} added to your goal!`);
+                                            setSelectedGoal(null);
+                                        }}
+                                        className="py-4 bg-slate-50 dark:bg-slate-800 rounded-2xl font-black text-xs hover:bg-primary-600 hover:text-white transition-all border border-slate-100 dark:border-slate-700"
+                                    >
+                                        +₹{amt}
+                                    </button>
+                                ))}
+                            </div>
+                            
+                            <button onClick={() => setSelectedGoal(null)} className="w-full py-4 border-2 border-slate-100 dark:border-slate-800 rounded-2xl font-black text-xs uppercase tracking-widest text-slate-400">Cancel</button>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
+            {/* Scheme Modal */}
+            <AnimatePresence>
+                {showSchemeModal && (
+                    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowSchemeModal(false)} className="absolute inset-0 bg-black/80 backdrop-blur-md" />
+                        <motion.div initial={{ scale: 0.9, y: 40, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.9, y: 40, opacity: 0 }} className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-[3rem] p-10 shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
+                            <div className="flex justify-between items-center mb-8">
+                                <div className="p-3 bg-amber-100 text-amber-600 rounded-2xl flex items-center gap-2">
+                                    <IndianRupee size={20} />
+                                    <span className="font-black text-xs uppercase tracking-widest">PM-KISAN PRO</span>
+                                </div>
+                                <button onClick={() => setShowSchemeModal(false)} className="p-3 bg-red-100 text-red-600 rounded-full"><X size={20} /></button>
+                            </div>
+                            
+                            <div className="space-y-6">
+                                <h2 className="text-3xl font-black italic tracking-tighter leading-tight">{lang === 'od' ? 'ପ୍ରଧାନମନ୍ତ୍ରୀ କିଷାନ ପ୍ରୋ ପ୍ଲାନ୍ ଆବେଦନ' : 'PM-KISAN Pro Plan Application'}</h2>
+                                <p className="text-sm font-bold text-slate-500 leading-relaxed">{lang === 'od' ? 'ଏହି ପ୍ଲାନ୍ ମାଧ୍ୟମରେ ଆପଣ ଆଗାମୀ କିସ୍ତିକୁ ଆଗୁଆ ବ୍ୟବହାର କରି ଉନ୍ନତ ବିହନ ଏବଂ ସାର କିଣିପାରିବେ। ଆପଣଙ୍କୁ ୧୦% ଅତିରିକ୍ତ ସବସିଡି ମିଳିବ।' : 'Use your upcoming installment in advance to buy high-quality seeds and fertilizers. Get an extra 10% subsidy instantly.'}</p>
+                                
+                                <div className="p-6 bg-slate-50 dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-slate-700">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{lang === 'od' ? 'ଆପଣଙ୍କ ସ୍ଥିତି' : 'Your Status'}</span>
+                                        <span className="px-3 py-1 bg-green-100 text-green-600 rounded-full text-[10px] font-black uppercase tracking-widest">Eligible</span>
+                                    </div>
+                                    <div className="flex justify-between items-end">
+                                        <div>
+                                            <p className="text-[9px] font-bold text-slate-400 mb-1">{lang === 'od' ? 'ଉପଲବ୍ଧ କ୍ରେଡିଟ୍' : 'Available Credit'}</p>
+                                            <p className="text-2xl font-black italic">₹2,000</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-[9px] font-bold text-slate-400 mb-1">{lang === 'od' ? 'ଅତିରିକ୍ତ ସବସିଡି' : 'Extra Subsidy'}</p>
+                                            <p className="text-lg font-black text-primary-600">₹200</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-3 pt-4">
+                                    <div className="flex items-center gap-3 text-xs font-bold text-slate-600">
+                                        <CheckCircle2 size={16} className="text-primary-600" />
+                                        {lang === 'od' ? 'ଆପଣଙ୍କର ଆଧାର ସଂଯୋଗ ହୋଇଛି' : 'Aadhar Card Linked'}
+                                    </div>
+                                    <div className="flex items-center gap-3 text-xs font-bold text-slate-600">
+                                        <CheckCircle2 size={16} className="text-primary-600" />
+                                        {lang === 'od' ? 'ଚାଷୀ ID ଯାଞ୍ଚ ହୋଇଛି' : 'Farmer ID Verified'}
+                                    </div>
+                                </div>
+
+                                <button 
+                                    onClick={() => {
+                                        toast.success("Application Submitted Successfully!");
+                                        setShowSchemeModal(false);
+                                    }}
+                                    className="w-full py-6 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-[2rem] font-black text-lg tracking-widest shadow-2xl active:scale-95 transition-all uppercase"
+                                >
+                                    {lang === 'od' ? 'ଆବେଦନ କରନ୍ତୁ' : 'Submit Application'}
+                                </button>
+                            </div>
+                        </motion.div>
+                    </div>
                 )}
             </AnimatePresence>
         </div>
     );
 };
 
-// Sub-component for dynamic content
-const FarmerAdvisoryContent = ({ type }) => {
-    const profiles = {
-        small: {
-            hero: {
-                title: 'Received ₹2,000 Installment?',
-                subtitle: "Don't just spend it! Invest strategically to double your returns this season.",
-                badge: 'PM-KISAN Special',
-                color: 'from-green-600 to-emerald-800'
-            },
-            options: [
-                { title: 'High Yield Seeds', cost: 1200, return: 4500, risk: 'Low', icon: Sprout, color: 'text-green-500', bg: 'bg-green-50 dark:bg-green-950/30', note: 'Best for Paddy/Wheat' },
-                { title: 'Micronutrients', cost: 800, return: 2500, risk: 'Medium', icon: Leaf, color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-950/30', note: 'Zinc + Boron Mix' },
-                { title: 'Bank Savings', cost: 2000, return: 2060, risk: 'Zero', icon: PiggyBank, color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/30', note: '3% Interest p.a.' },
-            ],
-            chart: {
-                labels: ['Bank', 'Bio-Fertilizer', 'Hybrid Seeds', 'Mixed Crop'],
-                data: [2060, 3200, 4800, 5500]
-            }
-        },
-        medium: {
-            hero: {
-                title: 'Upgrade to Harvesting?',
-                subtitle: 'Reduce dependency on manual labor. Buy or rent harvesters early to save costs.',
-                badge: 'Labor Saving',
-                color: 'from-blue-600 to-indigo-800'
-            },
-            options: [
-                { title: 'Mini Harvester', cost: 200000, return: 500000, risk: 'Medium', icon: Tractor, color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-950/30', note: 'Cut & Bundle paddy' },
-                { title: 'Reaper Binder', cost: 80000, return: 250000, risk: 'Low', icon: Settings, color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-950/30', note: 'Efficient for Wheat' },
-                { title: 'Multi-Crop Thresher', cost: 60000, return: 150000, risk: 'Low', icon: Wrench, color: 'text-cyan-500', bg: 'bg-cyan-50 dark:bg-cyan-950/30', note: 'Post-harvest essential' },
-            ],
-            chart: {
-                labels: ['Manual Labor', 'Semi-Auto', 'Fully Mechanized'],
-                data: [60000, 120000, 250000]
-            }
-        },
-        commercial: {
-            hero: {
-                title: 'Export Quality Plan',
-                subtitle: 'Focus on grading and packaging to sell at premium rates in city marts.',
-                badge: 'High Value',
-                color: 'from-purple-600 to-violet-800'
-            },
-            options: [
-                { title: 'Cold Storage', cost: 50000, return: 120000, risk: 'Medium', icon: Warehouse, color: 'text-purple-500', bg: 'bg-purple-50 dark:bg-purple-950/30', note: 'Hold for better price' },
-                { title: 'Solar Pump', cost: 100000, return: 250000, risk: 'Low', icon: Zap, color: 'text-yellow-500', bg: 'bg-yellow-50 dark:bg-yellow-950/30', note: 'One time investment' },
-                { title: 'Contract Farming', cost: 20000, return: 60000, risk: 'High', icon: FileText, color: 'text-pink-500', bg: 'bg-pink-50 dark:bg-pink-950/30', note: 'Fixed Price' },
-            ],
-            chart: {
-                labels: ['Local Mandi', 'City Mart', 'Export'],
-                data: [200000, 350000, 600000]
-            }
-        },
-        provider: {
-            hero: {
-                title: 'Expand Your Fleet?',
-                subtitle: 'High demand for specialized machinery. Invest in Harvesters and Drones.',
-                badge: 'Business Growth',
-                color: 'from-orange-600 to-red-800'
-            },
-            options: [
-                { title: 'Combine Harvester', cost: 1500000, return: 4000000, risk: 'High', icon: Tractor, color: 'text-orange-500', bg: 'bg-orange-50 dark:bg-orange-950/30', note: 'Huge seasonal demand' },
-                { title: 'Laser Land Leveler', cost: 350000, return: 800000, risk: 'Medium', icon: Settings, color: 'text-slate-500', bg: 'bg-slate-50 dark:bg-slate-950/30', note: 'Precision Farming' },
-                { title: 'Agri-Drone', cost: 600000, return: 1800000, risk: 'Medium', icon: Navigation, color: 'text-teal-500', bg: 'bg-teal-50 dark:bg-teal-950/30', note: 'Spraying Service' },
-            ],
-            chart: {
-                labels: ['Tractor Only', 'Multi-Machine', 'Tech-Integrated'],
-                data: [500000, 1500000, 4000000]
-            }
-        }
+// Help components
+const AdvisorySection = ({ type }) => {
+    const plans = {
+        small: [
+            { title: 'ବିହନ ଉପରେ ବିନିଯୋଗ', desc: 'ପ୍ରଧାନମନ୍ତ୍ରୀ କିଷାନରୁ ₹2000 ହାଇବ୍ରିଡ୍ ଧାନ ବିହନରେ ବିନିଯୋଗ କରନ୍ତୁ, ଯାହା ଅମଳକୁ 30% ବଢ଼ାଇବ।', icon: Sprout, color: 'text-green-600 bg-green-50' },
+            { title: 'ଜରୁରୀକାଳୀନ ପାଣ୍ଠି', desc: 'ପୋକ ଆକ୍ରମଣ ପରି ଅପ୍ରତ୍ୟାଶିତ ଖର୍ଚ୍ଚ ପାଇଁ ବ୍ୟାଙ୍କରେ ₹2000 ସଞ୍ଚୟ ରଖନ୍ତୁ।', icon: ShieldCheck, color: 'text-blue-600 bg-blue-50' }
+        ],
+        medium: [
+            { title: 'ଯନ୍ତ୍ରପାତିର ବ୍ୟବହାର', desc: 'ଶ୍ରମିକ ଅଭାବରୁ ବଞ୍ଚିବା ପାଇଁ ଆଗୁଆ ହାରଭେଷ୍ଟର ବୁକ୍ କରନ୍ତୁ।', icon: Tractor, color: 'text-orange-600 bg-orange-50' },
+            { title: 'ମୃତ୍ତିକା ପରୀକ୍ଷା', desc: 'ସାର ଖର୍ଚ୍ଚ 15% କମାଇବା ପାଇଁ GramAI ହବ୍‌ରେ ମୃତ୍ତିକା ପରୀକ୍ଷା କରାନ୍ତୁ।', icon: Wrench, color: 'text-primary-600 bg-primary-50' }
+        ],
+        commercial: [
+            { title: 'ସିଧାସଳଖ ରପ୍ତାନି', desc: 'ବାସୁମତୀ ରପ୍ତାନି ଗୁଣବତ୍ତାକୁ ବଦଳାନ୍ତୁ। ଲାଭ 40% ବୃଦ୍ଧି ପାଇବାର ସମ୍ଭାବନା ଅଛି।', icon: Warehouse, color: 'text-purple-600 bg-purple-50' },
+            { title: 'ସୌର ଶକ୍ତି', desc: '60% ସରକାରୀ ସବସିଡି ସହିତ ସୌର ପମ୍ପ ସ୍ଥାପନ କରନ୍ତୁ। ଜାଳେଣି ଖର୍ଚ୍ଚ ଶୂନ ହୋଇଯିବ।', icon: Zap, color: 'text-amber-600 bg-amber-50' }
+        ]
     };
 
-    const data = profiles[type] || profiles['small'];
-
     return (
-        <div className="space-y-6">
-            {/* Hero Section */}
-            <div className={`bg-gradient-to-br ${data.hero.color} rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl`}>
-                <div className="relative z-10">
-                    <span className="bg-white/20 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-sm border border-white/10 flex w-fit items-center gap-2 mb-4">
-                        <IndianRupee className="w-3 h-3" /> {data.hero.badge}
-                    </span>
-                    <h3 className="text-3xl font-black mb-2">{data.hero.title}</h3>
-                    <p className="text-white/80 font-medium max-w-md mb-6 leading-relaxed">{data.hero.subtitle}</p>
-                    <button onClick={() => toast.success("Plan Activated!")} className="bg-white text-slate-900 px-8 py-4 rounded-2xl font-black shadow-xl hover:scale-105 transition-transform flex items-center gap-2">
-                        Start Growth Plan <ArrowRight className="w-5 h-5" />
-                    </button>
-                </div>
-                <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-12 -mt-12 pointer-events-none"></div>
-            </div>
-
-            {/* Investment Options */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {data.options.map((opt, i) => (
-                    <div key={i} className={`p-6 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 ${opt.bg} hover:shadow-xl transition-all group cursor-pointer relative overflow-hidden`}>
-                        <div className="flex justify-between items-start mb-6">
-                            <div className={`p-4 rounded-2xl bg-white dark:bg-slate-900 ${opt.color} shadow-sm group-hover:scale-110 transition-transform`}>
-                                <opt.icon className="w-8 h-8" />
-                            </div>
-                            <span className={`text-[10px] uppercase font-bold bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 ${opt.risk === 'Low' ? 'text-green-500' : opt.risk === 'Medium' ? 'text-amber-500' : 'text-blue-500'}`}>{opt.risk} Risk</span>
-                        </div>
-                        <h4 className="font-black text-xl text-slate-800 dark:text-white mb-1">{opt.title}</h4>
-                        <p className="text-xs font-bold text-slate-400 mb-6">{opt.note}</p>
-
-                        <div className="flex items-center justify-between text-sm bg-white/60 dark:bg-black/20 p-4 rounded-2xl mb-6 backdrop-blur-sm">
-                            <div className="flex flex-col">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Invest</span>
-                                <span className="font-black text-lg text-slate-700 dark:text-slate-200">₹{opt.cost}</span>
-                            </div>
-                            <div className="flex flex-col items-end">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Return</span>
-                                <span className="font-black text-lg text-green-600">₹{opt.return}</span>
-                            </div>
-                        </div>
-                        <p className="text-right text-[10px] font-black text-green-600 uppercase tracking-widest">ROI: {Math.round(((opt.return - opt.cost) / opt.cost) * 100)}% Growth</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {plans[type].map((plan, i) => (
+                <div key={i} onClick={() => toast.success(`Plan "${plan.title}" Activated!`)} className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all cursor-pointer group">
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-6 shadow-sm group-hover:scale-110 transition-transform ${plan.color}`}>
+                        <plan.icon size={20} />
                     </div>
-                ))}
-            </div>
-
-            {/* Projection Chart */}
-            <div className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-xl">
-                <div className="flex items-center justify-between mb-8">
-                    <div>
-                        <h3 className="font-black text-2xl text-slate-800 dark:text-white">Profit Projection</h3>
-                        <p className="text-slate-500 font-bold text-sm mt-1">Estimated Returns for {data.hero.badge}</p>
+                    <h5 className="font-black text-xl mb-3 tracking-tighter italic">{plan.title}</h5>
+                    <p className="text-sm font-bold text-slate-500 leading-relaxed">{plan.desc}</p>
+                    <div className="mt-8 flex items-center gap-2 text-primary-600 font-black text-[10px] uppercase tracking-widest">
+                        {getT('activatePlan')} <ArrowRight size={14} />
                     </div>
                 </div>
-                <div className="h-72 w-full">
-                    <Bar
-                        data={{
-                            labels: data.chart.labels,
-                            datasets: [{
-                                label: 'Potential Return (₹)',
-                                data: data.chart.data,
-                                backgroundColor: ['rgba(34, 197, 94, 0.5)', 'rgba(59, 130, 246, 0.5)', 'rgba(168, 85, 247, 0.5)', 'rgba(249, 115, 22, 0.5)'],
-                                borderRadius: 12,
-                                barThickness: 40,
-                            }]
-                        }}
-                        options={{
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: { legend: { display: false } },
-                            scales: {
-                                y: { beginAtZero: true, grid: { borderDash: [5, 5], color: 'rgba(0,0,0,0.05)' }, ticks: { font: { weight: 'bold' } } },
-                                x: { grid: { display: false }, ticks: { font: { weight: 'bold' } } }
-                            }
-                        }}
-                    />
-                </div>
-            </div>
+            ))}
         </div>
     );
 };
 
-const TransactionItem = ({ t, categories, onDelete }) => {
-    const cat = categories[t.type].find(c => c.id === t.category) || {};
-    const Icon = cat.icon || AlertTriangle;
-
-    return (
-        <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl group hover:shadow-lg transition-all">
-            <div className="flex items-center gap-4">
-                <div className={`p-3 rounded-2xl ${t.type === 'income' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
-                    <Icon className="w-6 h-6" />
-                </div>
-                <div>
-                    <p className="font-bold text-slate-800 dark:text-white text-sm">{t.note || cat.label}</p>
-                    <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">{t.date}</p>
-                </div>
-            </div>
-            <div className="flex items-center gap-4">
-                <span className={`text-lg font-black ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
-                    {t.type === 'income' ? '+' : '-'}₹{t.amount.toLocaleString()}
-                </span>
-                {onDelete && (
-                    <button
-                        onClick={onDelete}
-                        className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors opacity-0 group-hover:opacity-100"
-                    >
-                        <Trash2 className="w-5 h-5" />
-                    </button>
-                )}
-            </div>
-        </div>
-    );
-};
+const Sparkles = ({ size, className }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+        <path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>
+    </svg>
+);
 
 export default FinancialPlanning;

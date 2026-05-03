@@ -55,10 +55,10 @@ const ServiceProviders = () => {
                         whileHover={{ y: -5 }}
                         className="glass-card p-6 rounded-[32px] flex flex-col group relative overflow-hidden"
                     >
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-primary-500/5 rounded-full -mr-12 -mt-12 transition-all group-hover:scale-150"></div>
+                        <div className="absolute top-0 right-0 w-12 h-12 bg-primary-500/5 rounded-full -mr-12 -mt-12 transition-all group-hover:scale-150"></div>
 
                         <div className="flex items-center gap-4 mb-6">
-                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-400 to-green-600 flex items-center justify-center text-white text-xl font-black shadow-lg shadow-primary-500/20">
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-400 to-green-600 flex items-center justify-center text-white text-xl font-black shadow-lg shadow-primary-500/20">
                                 {provider.name[0]}
                             </div>
                             <div>

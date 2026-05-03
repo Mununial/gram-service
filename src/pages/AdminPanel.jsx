@@ -93,7 +93,7 @@ const AdminPanel = () => {
     };
 
     const distData = {
-        labels: ['Puri', 'Khurda', 'Cuttack', 'Ganjam'],
+        labels: ['Bhubaneswar', 'Mumbai', 'Nagpur', 'Nashik'],
         datasets: [{
             data: [40, 30, 20, 10],
             backgroundColor: ['#16a34a', '#22c55e', '#4ade80', '#86efac'],
@@ -113,7 +113,7 @@ const AdminPanel = () => {
                     <div key={i} className="glass-card p-6 rounded-2xl flex items-center justify-between">
                         <div className="flex items-center gap-4">
                             <div className="p-3 bg-blue-100 text-blue-600 rounded-xl">
-                                <FileText className="w-6 h-6" />
+                                <FileText className="w-5 h-5" />
                             </div>
                             <div>
                                 <h4 className="font-bold text-lg">{report.title}</h4>
@@ -157,7 +157,7 @@ const AdminPanel = () => {
     const renderSettings = () => (
         <div className="max-w-4xl mx-auto space-y-8">
             <div className="glass-card p-8 rounded-[40px]">
-                <h3 className="text-2xl font-bold mb-6 flex items-center gap-2"><Settings className="w-6 h-6" /> System Configuration</h3>
+                <h3 className="text-2xl font-bold mb-6 flex items-center gap-2"><Settings className="w-5 h-5" /> System Configuration</h3>
 
                 <div className="space-y-6">
                     <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl">
@@ -223,7 +223,7 @@ const AdminPanel = () => {
                         <div key={i} className="glass-card p-6 rounded-3xl">
                             <div className="flex items-center justify-between mb-4">
                                 <div className={`p-3 rounded-2xl ${s.color}`}>
-                                    <s.icon className="w-6 h-6" />
+                                    <s.icon className="w-5 h-5" />
                                 </div>
                                 <div className="flex items-center gap-1 text-green-500 font-bold text-sm">
                                     <TrendingUp className="w-4 h-4" /> {s.trend}
@@ -347,7 +347,7 @@ const AdminPanel = () => {
                                                 <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
                                                     <td className="px-8 py-6">
                                                         <div className="flex items-center gap-4">
-                                                            <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-slate-600 dark:text-slate-300">
+                                                            <div className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-slate-600 dark:text-slate-300">
                                                                 {item.name ? item.name[0] : item.farmerName ? item.farmerName[0] : '?'}
                                                             </div>
                                                             <div>

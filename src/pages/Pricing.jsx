@@ -160,7 +160,7 @@ const PricingPage = () => {
                             )}
 
                             <div className={`p-5 rounded-3xl ${plan.color} text-white mb-6 animate-float shadow-lg`}>
-                                <plan.icon className="w-8 h-8" />
+                                <plan.icon className="w-5 h-5" />
                             </div>
 
                             <h3 className="text-2xl font-black mb-2 text-slate-800 dark:text-white">{plan.name}</h3>

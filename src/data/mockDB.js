@@ -1,5 +1,5 @@
-const ODIA_VILLAGES = ["Pipili", "Nimapara", "Konark", "Kakatpur", "Satyabadi", "Jatni", "Khurda", "Balakati", "Chandaka", "Athagarh", "Salepur", "Jagatsinghpur", "Paradip", "Kendrapada", "Rajnagar", "Bhadrak", "Dhamra", "Balasore", "Soro", "Jaleswar"];
-const NAMES = ["Rajesh Kumar", "Sanjay Mohanty", "Anjali Dash", "Priyanka Sahoo", "Amit Patnaik", "Subhashree Nayak", "Bikash Jena", "Deepak Rout", "Sasmita Behera", "Tapan Mishra", "Manas Swain", "Jyoti Prakash", "Sumitra Deo", "Ranjit Samal", "Rashmita Pradhan", "Prabhat Sethi", "Gitanjali Mallick", "Satyajit Tripathy", "Bijay Barik", "Monalisa Panda"];
+export const ODISHA_VILLAGES = ["Bhubaneswar", "Cuttack", "Puri", "Rourkela", "Berhampur", "Sambalpur", "Balasore", "Bhadrak", "Baripada", "Jharsuguda", "Bargarh", "Rayagada", "Phulbani", "Koraput", "Jeypore", "Malkangiri", "Nabarangpur", "Kalahandi", "Nuapada", "Bolangir"];
+const NAMES = ["Ramesh Dash", "Sanjay Patra", "Anjali Mohanty", "Priyanka Sahoo", "Amit Pradhan", "Snehalata Nayak", "Bikash Behera", "Deepak Jena", "Sasmita Rout", "Tapan Mishra", "Manas Das", "Jyoti Swain", "Sumitra Ratha", "Ranjit Samal", "Rashmita Panigrahi", "Prabhat Tripathy", "Gitanjali Parida", "Satyajit Biswal", "Bijay Barik", "Monalisa Kar"];
 
 const generateID = () => Math.random().toString(36).substr(2, 9);
 const getRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -9,8 +9,8 @@ export const farmers = Array.from({ length: 60 }).map((_, i) => ({
     id: `farmer_${i + 1}`,
     name: `${getRandom(NAMES)} ${i}`,
     phone: `+91 ${9000000000 + Math.floor(Math.random() * 1000000000)}`,
-    village: getRandom(ODIA_VILLAGES),
-    district: "Puri",
+    village: getRandom(ODISHA_VILLAGES),
+    district: "Khordha",
     crop: getRandom(["Paddy", "Wheat", "Sugarcane", "Moong", "Jute", "Cotton"]),
     tier: getRandom(["Free", "Silver", "Gold", "Platinum"]),
     joinedAt: getRandomDate(new Date(2025, 0, 1), new Date()),
@@ -26,7 +26,7 @@ export const providers = Array.from({ length: 40 }).map((_, i) => ({
     experience: Math.floor(Math.random() * 15) + 1,
     rating: (Math.random() * 2 + 3).toFixed(1),
     status: getRandom(["Active", "Pending", "Inactive"]),
-    village: getRandom(ODIA_VILLAGES),
+    village: getRandom(ODISHA_VILLAGES),
 }));
 
 export const tractors = Array.from({ length: 25 }).map((_, i) => ({
@@ -36,7 +36,7 @@ export const tractors = Array.from({ length: 25 }).map((_, i) => ({
     pricePerHour: getRandom([500, 600, 750, 800, 1000]),
     owner: getRandom(providers).name,
     availability: Math.random() > 0.3,
-    location: { lat: 20.2961 + (Math.random() - 0.5) * 0.1, lng: 85.8245 + (Math.random() - 0.5) * 0.1 },
+    location: { lat: 18.5204 + (Math.random() - 0.5) * 0.1, lng: 73.8567 + (Math.random() - 0.5) * 0.1 },
     img: `https://images.unsplash.com/photo-1594487730598-a6691c29e1eb?auto=format&fit=crop&q=80&w=400`,
     status: getRandom(["Ready", "In Use", "Maintenance"]),
 }));
@@ -54,9 +54,9 @@ export const bookings = Array.from({ length: 100 }).map((_, i) => ({
 }));
 
 export const schemes = [
-    { id: 1, name: "PM-Kisan Samman Nidhi", eligibility: "Small and marginal farmers", benefits: "₹6,000 per year in 3 installments", documents: "Aadhar, Land Papers, Bank Account", process: "Apply via PM-Kisan portal or CSC", odia_name: "ପ୍ରଧାନମନ୍ତ୍ରୀ କିଷାନ ସମ୍ମାନ ନିଧି" },
-    { id: 2, name: "KALIA Yojana", eligibility: "Small/marginal farmers and landless laborers", benefits: "Financial assistance for cultivation and livelihood", documents: "Aadhar, Ration Card, Bank Passbook", process: "Register at Gram Panchayat level", odia_name: "କାଳିଆ ଯୋଜନା" },
-    { id: 3, name: "Pradhan Mantri Fasal Bima Yojana", eligibility: "All farmers growing notified crops", benefits: "Insurance cover against crop loss due to natural calamities", documents: "Land records, Sowing certificate", process: "Apply via Bank or Insurance Agent", odia_name: "ପ୍ରଧାନମନ୍ତ୍ରୀ ଫସଲ ବୀମା ଯୋଜନା" },
+    { id: 1, name: "PM-Kisan Samman Nidhi", eligibility: "Small and marginal farmers", benefits: "₹6,000 per year in 3 installments", documents: "Aadhar, Land Papers, Bank Account", process: "Apply via PM-Kisan portal or CSC", odia_name: "प्रधानमंत्री किसान सन्मान निधी" },
+    { id: 2, name: "Magel Tyala Shettale", eligibility: "Farmers in Odisha", benefits: "Subsidy for farm pond construction", documents: "Aadhar, 7/12 Extract, Bank Passbook", process: "Register on MahaDBT portal", odia_name: "मागेल त्याला शेततळे" },
+    { id: 3, name: "Pradhan Mantri Fasal Bima Yojana", eligibility: "All farmers growing notified crops", benefits: "Insurance cover against crop loss due to natural calamities", documents: "Land records, Sowing certificate", process: "Apply via Bank or Insurance Agent", odia_name: "प्रधानमंत्री पीक विमा योजना" },
     // ... adding more to reach 30
     ...Array.from({ length: 27 }).map((_, i) => ({
         id: i + 4,
@@ -65,96 +65,96 @@ export const schemes = [
         benefits: `Subsidy of ₹${5000 + i * 1000}`,
         documents: "Voter ID, Farm ID",
         process: "Online Portal",
-        odia_name: `କୃଷି ଯୋଜନା ${i + 4}`
+        odia_name: `कृषी योजना ${i + 4}`
     }))
 ];
 
 export const diseases = [
     {
-        name: "Rice Blast (ଧାନ ବ୍ଲାଷ୍ଟ)",
+        name: "Rice Blast (तांदूळ ब्लास्ट)",
         confidence: 98,
         severity: "High",
         treatment: "Tricyclazole 75 WP",
         loss: 40,
         prevention: "Use resistant varieties, balanced nitrogen application.",
-        mechanism: "Tricyclazole inhibits melanin biosynthesis in the fungus, preventing it from penetrating the leaf surface (Fungus ko patta mein ghusne se rokta hai).",
+        mechanism: "Tricyclazole inhibits melanin biosynthesis in the fungus, preventing it from penetrating the leaf surface.",
         solution: "Mix 0.6g of Tricyclazole per liter of water. Spray thoroughly on the leaves twice at 15-day intervals.",
         medicine_img: "https://agribegri.com/product_images/b7dda79a4055f2662c19e59005934570.jpg"
     },
     {
-        name: "Potato Late Blight (ଆଳୁ ରୋଗ)",
+        name: "Potato Late Blight (बटाटा करपा)",
         confidence: 95,
         severity: "Medium",
         treatment: "Mancozeb or Copper Oxychloride",
         loss: 60,
         prevention: "Crop rotation, avoid excessive moisture.",
-        mechanism: "Creates a protective layer on leaves that kills fungal spores on contact (Patte par ek suraksha kavach banata hai).",
+        mechanism: "Creates a protective layer on leaves that kills fungal spores on contact.",
         solution: "Spray Mancozeb 75 WP @ 2g/liter. Repeat every 7-10 days if weather is cloudy/humid.",
         medicine_img: "https://5.imimg.com/data5/SELLER/Default/2022/9/TI/QO/GL/2662243/indofil-m-45-mancozeb-75-wp-contact-fungicide.png"
     },
     {
-        name: "Tomato Leaf Curl (ଟମାଟୋ ପତ୍ର ମୋଡ଼ା)",
+        name: "Tomato Leaf Curl (टोमॅटो पर्णगुच्छ)",
         confidence: 92,
         severity: "Low",
         treatment: "Imidacloprid for whitefly control",
         loss: 25,
         prevention: "Yellow sticky traps, remove infected plants.",
-        mechanism: "Systemic insecticide that stops Whiteflies from transmitting the virus (Whitefly ko maarta hai jo virus failata hai).",
+        mechanism: "Systemic insecticide that stops Whiteflies from transmitting the virus.",
         solution: "Apply Imidacloprid 17.8 SL @ 0.3ml/liter. Use yellow sticky traps (10/acre) to catch flies.",
         medicine_img: "https://m.media-amazon.com/images/I/61S+KyC+Q+L._AC_UF1000,1000_QL80_.jpg"
     },
     {
-        name: "Wheat Rust (ଗହମ ରୋଗ)",
+        name: "Wheat Rust (गहू तांबेरा)",
         confidence: 97,
         severity: "High",
         treatment: "Propiconazole 25 EC",
         loss: 50,
         prevention: "Early sowing, resistant seeds.",
-        mechanism: "Stops the fungal growth by interfering with cell membrane formation (Fungus ki growth rok deta hai).",
+        mechanism: "Stops the fungal growth by interfering with cell membrane formation.",
         solution: "Spray Propiconazole 25 EC @ 1ml/liter immediately after noticing rust pustules.",
         medicine_img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0NlXpZ85Tz-yY2p_w8Kz_u8W4-Jp-4X8b0w&s"
     },
     {
-        name: "Corn Common Rust (ମକା ରୋଗ)",
+        name: "Corn Common Rust (मका तांबेरा)",
         confidence: 94,
         severity: "Medium",
         treatment: "Pyraclostrobin",
         loss: 30,
         prevention: "Destroy crop residue, use hybrid seeds.",
-        mechanism: "Inhibits cellular respiration in fungi, cutting off their energy supply (Fungal cells ki taqat khatam kar deta hai).",
+        mechanism: "Inhibits cellular respiration in fungi, cutting off their energy supply.",
         solution: "Spray Pyraclostrobin 20% WG @ 1g per liter when yellowish-brown spots appear.",
         medicine_img: "https://5.imimg.com/data5/SELLER/Default/2022/2/WI/WI/XW/4925769/headline-fungicide-500x500.jpg"
     },
     {
-        name: "Cotton Leaf Spot (କପା ରୋଗ)",
+        name: "Cotton Leaf Spot (कापूस पर्ण डाग)",
         confidence: 91,
         severity: "Medium",
         treatment: "Carbendazim 50% WP",
         loss: 20,
         prevention: "Seed treatment, avoid water stagnation.",
-        mechanism: "Prevents fungal cell division, stopping the spread of infection (Pathogen ko phailne se rokta hai).",
+        mechanism: "Prevents fungal cell division, stopping the spread of infection.",
         solution: "Apply Carbendazim @ 2g/kg for seed treatment or 1g/liter for foliar spray.",
         medicine_img: "https://5.imimg.com/data5/SELLER/Default/2021/6/MQ/LI/HS/130103607/bavistin-fungicide-500x500.jpg"
     },
     {
-        name: "Ginger Rhizome Rot (ଅଦା ସଢା ରୋଗ)",
+        name: "Ginger Rhizome Rot (आले सड रोग)",
         confidence: 96,
         severity: "High",
         treatment: "Metalaxyl 8% + Mancozeb 64% WP",
         loss: 70,
         prevention: "Select healthy rhizomes, improve drainage.",
-        mechanism: "Systemic action that protects the roots and tubes from within (Jadon ko andar se suraksha deta hai).",
+        mechanism: "Systemic action that protects the roots and tubes from within.",
         solution: "Drench the soil with Metalaxyl-Mancozeb mix @ 2.5g/liter of water.",
         medicine_img: "https://tiimg.com/res/product_img/1/864/357/1864357/1632483842.jpg"
     },
     {
-        name: "Citrus Canker (ଲେମ୍ବୁ ରୋଗ)",
+        name: "Citrus Canker (लिंबू देवी रोग)",
         confidence: 93,
         severity: "Medium",
         treatment: "Streptocycline + Copper Oxychloride",
         loss: 15,
         prevention: "Prune infected branches, control leaf miners.",
-        mechanism: "Antibiotic action that kills bacterial pathogens on plant surfaces (Bacteria ko maarta hai).",
+        mechanism: "Antibiotic action that kills bacterial pathogens on plant surfaces.",
         solution: "Mix 1g of Streptocycline and 30g of Copper Oxychloride in 10 liters of water and spray.",
         medicine_img: "https://5.imimg.com/data5/SELLER/Default/2022/3/RE/RR/ML/37272841/streptocycline-agri-use-bactericide-500x500.jpg"
     },
@@ -195,7 +195,6 @@ export const reviews = Array.from({ length: 50 }).map((_, i) => ({
     comment: getRandom(["Excellent service!", "Very punctual and professional.", "Tractor condition was great.", "Highly recommended for village services.", "The AI scan was very accurate."]),
     date: getRandomDate(new Date(2025, 1, 1), new Date()),
 }));
-// ... existing exports ...
 
 export const cropEstimates = [
     {
@@ -250,8 +249,8 @@ export const cropEstimates = [
         id: 'sugarcane',
         name: { english: 'Sugarcane', odia: 'ଆଖୁ', hindi: 'गन्ना' },
         duration: '300-360 days',
-        avgYield: 400, // tons? No quintals usually around 300-400
-        msp: 340, // FRP per quintal
+        avgYield: 400,
+        msp: 340,
         details: {
             seeds: { qty: 30, unit: 'qtl', rate: 400, desc: 'Seed Setts' },
             fertilizer: { qty: 300, unit: 'kg', rate: 25, desc: 'Heavy feeder' },
@@ -264,12 +263,12 @@ export const cropEstimates = [
     },
     {
         id: 'vegetables',
-        name: { english: 'Vegetables (Mix)', odia: 'ପରିବା', hindi: 'सब्जियां' },
+        name: { english: 'Vegetables (Mix)', odia: 'ପନିପରିବା', hindi: 'सब्जियां' },
         duration: '60-90 days',
         avgYield: 80,
-        msp: 1500, // Market estimate
+        msp: 1500,
         details: {
-            seeds: { qty: 500, unit: 'g', rate: 3, desc: 'Hybrid Seeds (rate/g)' }, // 3*500 = 1500
+            seeds: { qty: 500, unit: 'g', rate: 3, desc: 'Hybrid Seeds (rate/g)' },
             fertilizer: { qty: 100, unit: 'kg', rate: 40, desc: 'Organic/Chemical' },
             pesticide: { qty: 2, unit: 'L', rate: 1000, desc: 'Bio-pesticides' },
             labor: { qty: 20, unit: 'days', rate: 400, desc: 'Frequent weeding/picking' },

@@ -23,8 +23,8 @@ const Register = () => {
             >
                 <div className="md:w-1/2 bg-primary-600 p-12 text-white flex flex-col justify-center">
                     <Leaf className="w-12 h-12 mb-6" />
-                    <h2 className="text-4xl font-black mb-4">Join GramAI</h2>
-                    <p className="opacity-80 leading-relaxed">Connect with thousands of farmers and service providers across Odisha. Get AI-powered insights and earn more.</p>
+                    <h2 className="text-4xl font-black mb-4">Join Gram Service</h2>
+                    <p className="opacity-80 leading-relaxed">Connect with thousands of farmers and service providers across Odisha. Modernize your farm today.</p>
                 </div>
 
                 <div className="md:w-1/2 p-12">
@@ -38,7 +38,7 @@ const Register = () => {
                                     onClick={() => setRole('farmer')}
                                     className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 ${role === 'farmer' ? 'border-primary-600 bg-primary-50 dark:bg-primary-950/20 text-primary-600' : 'border-slate-100 dark:border-slate-800'}`}
                                 >
-                                    <User className="w-6 h-6" />
+                                    <User className="w-5 h-5" />
                                     <span className="text-xs font-bold">Farmer</span>
                                 </button>
                                 <button
@@ -46,7 +46,7 @@ const Register = () => {
                                     onClick={() => setRole('provider')}
                                     className={`p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-2 ${role === 'provider' ? 'border-primary-600 bg-primary-50 dark:bg-primary-950/20 text-primary-600' : 'border-slate-100 dark:border-slate-800'}`}
                                 >
-                                    <ShieldCheck className="w-6 h-6" />
+                                    <ShieldCheck className="w-5 h-5" />
                                     <span className="text-xs font-bold">Provider</span>
                                 </button>
                             </div>
